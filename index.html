@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>离线图片水印工具</title>
+<style>
+  :root {
+    --bg: #121212; --panel: #1e1e1e; --input: #2a2a2a;
+    --border: #333; --text: #e6e6e6; --muted: #8a8a8a; --accent: #4da3ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+    background: var(--bg); color: var(--text);
+    font-family: system-ui, "Microsoft YaHei", sans-serif;
+  }
+  header {
+    padding: 12px 20px; background: var(--panel); border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+  }
+  header h2 { margin: 0; font-size: 18px; font-weight: 600; }
+  #status { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .main { flex: 1; display: flex; min-height: 0; }
+  .controls {
+    width: 300px; background: var(--panel); border-right: 1px solid var(--border);
+    padding: 16px; overflow-y: auto;
+  }
+  .stage { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .preview {
+    flex: 1; display: flex; align-items: center; justify-content: center;
+    padding: 20px; min-height: 0; overflow: auto;
+  }
+  canvas { max-width: 100%; max-height: 100%; box-shadow: 0 4px 20px rgba(0,0,0,.5); background: #000; }
+  .empty {
+    color: var(--muted); text-align: center; font-size: 16px; line-height: 1.8;
+    border: 2px dashed var(--border); border-radius: 12px; padding: 60px 40px;
+  }
+  .thumbs {
+    display: flex; gap: 8px; overflow-x: auto; padding: 10px;
+    background: var(--panel); border-top: 1px solid var(--border); min-height: 90px;
+  }
+  .thumb {
+    flex: 0 0 70px; height: 70px; border-radius: 6px; overflow: hidden; cursor: pointer;
+    border: 2px solid transparent; background: var(--input);
+  }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb.active { border-color: var(--accent); }
+  label { display: block; margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
+  label b { color: var(--text); font-weight: 500; }
+  input[type=text], select {
+    width: 100%; padding: 7px 8px; background: var(--input); color: var(--text);
+    border: 1px solid var(--border); border-radius: 4px; font-size: 14px;
+  }
+  input[type=range] { width: 100%; accent-color: var(--accent); }
+  input[type=color] {
+    width: 100%; height: 32px; border: 1px solid var(--border); border-radius: 4px;
+    background: var(--input); padding: 2px; cursor: pointer;
+  }
+  .section { border-top: 1px solid var(--border); margin-top: 16px; padding-top: 4px; }
+  button {
+    width: 100%; padding: 10px; margin-top: 10px; border: none; border-radius: 6px;
+    background: var(--accent); color: #06101c; font-weight: 600; cursor: pointer; font-size: 14px;
+  }
+  button.secondary { background: var(--input); color: var(--text); border: 1px solid var(--border); }
+  button:disabled { opacity: .4; cursor: not-allowed; }
+  .hint { font-size: 12px; color: var(--muted); margin: 6px 0 0; line-height: 1.5; }
+  #dropOverlay {
+    display: none; position: fixed; inset: 0; z-index: 10; pointer-events: none;
+    background: rgba(77,163,255,.15); border: 3px dashed var(--accent);
+    align-items: center; justify-content: center; font-size: 22px; color: var(--accent);
+  }
+  body.dragging #dropOverlay { display: flex; }
+</style>
+</head>
+<body>
+<header>
+  <h2>离线图片水印工具</h2>
+  <span id="status"></span>
+</header>
+
+<div class="main">
+  <aside class="controls">
+    <button id="pickFiles" class="secondary">选择图片</button>
+    <button id="pickFolder" class="secondary">选择文件夹</button>
+    <button id="clearAll" class="secondary">清空列表</button>
+    <input type="file" id="fileInput" accept="image/*" multiple hidden>
+    <input type="file" id="folderInput" webkitdirectory hidden>
+    <p class="hint">也可以从资源管理器或访达直接把图片或整个文件夹拖入窗口。</p>
+
+    <div class="section">
+      <label>水印文字</label>
+      <input type="text" id="text" value="https://t.me/BGG_Home">
+
+      <label>字号（占图片宽度）<b id="sizeVal"></b>%</label>
+      <input type="range" id="size" min="1" max="15" value="4">
+
+      <label>文字颜色</label>
+      <input type="color" id="color" value="#ffffff">
+
+      <label>描边宽度（占字号）<b id="strokeWVal"></b>%</label>
+      <input type="range" id="strokeW" min="0" max="20" value="5">
+
+      <label>描边颜色</label>
+      <input type="color" id="strokeColor" value="#000000">
+
+      <label>透明度 <b id="opVal"></b>%</label>
+      <input type="range" id="opacity" min="5" max="100" value="60">
+
+      <label>水印模式</label>
+      <select id="mode">
+        <option value="tile">平铺（砖块错位）</option>
+        <option value="center">居中</option>
+        <option value="corner">右下角</option>
+      </select>
+
+      <label>旋转角度 <b id="rotVal"></b>°</label>
+      <input type="range" id="rotate" min="-90" max="90" value="-30">
+    </div>
+
+    <div class="section" id="tileOpts">
+      <label>水平间距（倍字号）<b id="gapHVal"></b></label>
+      <input type="range" id="gapH" min="0" max="10" step="0.1" value="2">
+
+      <label>行间距（倍字号）<b id="gapVVal"></b></label>
+      <input type="range" id="gapV" min="0.5" max="10" step="0.1" value="3">
+
+      <label>错位比例 <b id="shiftVal"></b>%</label>
+      <input type="range" id="shift" min="0" max="100" value="50">
+      <p class="hint">错位 50% 时，相邻两排会错开半个水平间距，形成砖块式排列。</p>
+    </div>
+
+    <div class="section">
+      <label>输出格式</label>
+      <select id="format">
+        <option value="image/png">PNG（无损，推荐）</option>
+        <option value="image/jpeg">JPEG</option>
+        <option value="image/webp">WebP</option>
+      </select>
+
+      <label>输出质量（仅 JPEG / WebP）<b id="qVal"></b>%</label>
+      <input type="range" id="quality" min="80" max="100" value="100">
+
+      <label>导出文件名</label>
+      <input type="text" id="fname" placeholder="留空则使用时间，如 20261210_153045">
+      <p class="hint">批量导出时会自动追加序号，如 名称_001。</p>
+
+      <button id="dlCurrent" disabled>下载当前图片</button>
+      <button id="dlAll" class="secondary" disabled>批量下载全部</button>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="preview" id="previewArea">
+      <div class="empty" id="emptyTip">把图片或文件夹拖到这里<br><small>支持多张图片，支持整个文件夹</small></div>
+      <canvas id="canvas" hidden></canvas>
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+  </section>
+</div>
+
+<div id="dropOverlay">松开鼠标以导入图片</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const canvas = $('canvas');
+const ctx = canvas.getContext('2d');
+const exportCanvas = document.createElement('canvas');
+const ectx = exportCanvas.getContext('2d');
+
+let items = [];        // {file, name, url, img}
+let current = -1;
+let busy = false;      // 批量导出期间锁定按钮
+let rafId = 0;
+let flashTimer = 0;
+
+const SETTINGS = ['text', 'size', 'color', 'strokeW', 'strokeColor', 'opacity', 'mode',
+                  'rotate', 'gapH', 'gapV', 'shift', 'format', 'quality'];
+const LABELS = {
+  size: 'sizeVal', strokeW: 'strokeWVal', opacity: 'opVal', rotate: 'rotVal',
+  gapH: 'gapHVal', gapV: 'gapVVal', shift: 'shiftVal', quality: 'qVal'
+};
+
+/* ---------- 状态栏 ---------- */
+function setInfo(text) { $('status').textContent = text; }
+
+// 临时提示，几秒后恢复为当前图片信息
+function flash(msg, ms = 3500) {
+  clearTimeout(flashTimer);
+  setInfo(msg);
+  flashTimer = setTimeout(() => updateInfo(), ms);
+}
+
+function updateInfo() {
+  if (current < 0 || !items[current]) { setInfo(''); return; }
+  const it = items[current];
+  const dims = it.img ? `  ${it.img.naturalWidth}×${it.img.naturalHeight}` : '';
+  setInfo(`${current + 1}/${items.length}  ${it.name}${dims}`);
+}
+
+/* ---------- 控件 ---------- */
+function updateLabels() {
+  for (const [id, lb] of Object.entries(LABELS)) $(lb).textContent = $(id).value;
+  $('tileOpts').style.display = $('mode').value === 'tile' ? 'block' : 'none';
+  $('quality').disabled = $('format').value === 'image/png';
+}
+
+function readOpts() {
+  return {
+    text: $('text').value,
+    fontPct: +$('size').value,
+    color: $('color').value,
+    strokePct: +$('strokeW').value,
+    strokeColor: $('strokeColor').value,
+    opacity: +$('opacity').value / 100,
+    mode: $('mode').value,
+    angle: +$('rotate').value * Math.PI / 180,
+    gapH: +$('gapH').value,
+    gapV: +$('gapV').value,
+    shift: +$('shift').value / 100
+  };
+}
+
+/* ---------- 渲染：画布尺寸 = 原图尺寸，不缩放 ---------- */
+function render(cv, c, img, o) {
+  const w = img.naturalWidth, h = img.naturalHeight;
+  cv.width = w; cv.height = h;
+  c.clearRect(0, 0, w, h);
+  c.drawImage(img, 0, 0, w, h);
+  if (!o.text) return;
+
+  const fs = Math.max(12, Math.round(w * o.fontPct / 100));
+  c.font = `bold ${fs}px "Microsoft YaHei", Arial, sans-serif`;
+  c.fillStyle = o.color;
+  c.strokeStyle = o.strokeColor;
+  c.lineWidth = fs * o.strokePct / 100;
+  c.lineJoin = 'round';
+  c.globalAlpha = o.opacity;
+  c.textBaseline = 'middle';
+  c.textAlign = 'center';
+
+  const drawT = (x, y) => {
+    if (c.lineWidth > 0) c.strokeText(o.text, x, y);
+    c.fillText(o.text, x, y);
+  };
+
+  if (o.mode === 'tile') {
+    const tw = c.measureText(o.text).width;
+    const gapX = tw + Math.max(0, o.gapH) * fs;
+    const gapY = Math.max(0.5, o.gapV) * fs;
+    const diag = Math.hypot(w, h);
+    const cols = Math.ceil(diag / gapX) + 2;
+    const rows = Math.ceil(diag / gapY) + 2;
+    const shiftX = gapX * o.shift;
+
+    c.save();
+    c.translate(w / 2, h / 2);
+    c.rotate(o.angle);
+    for (let r = -rows; r <= rows; r++) {
+      const y = r * gapY;
+      const off = (((r % 2) + 2) % 2) * shiftX;   // 奇数排错开
+      for (let k = -cols; k <= cols; k++) drawT(k * gapX + off, y);
+    }
+    c.restore();
+
+  } else if (o.mode === 'center') {
+    c.save();
+    c.translate(w / 2, h / 2);
+    c.rotate(o.angle);
+    drawT(0, 0);
+    c.restore();
+
+  } else { // corner
+    c.textAlign = 'right';
+    drawT(w - fs, h - fs);
+  }
+
+  c.globalAlpha = 1;
+}
+
+// 滑块拖动时合并重绘，避免每次 input 都同步重绘大图
+function refresh() {
+  updateLabels();
+  cancelAnimationFrame(rafId);
+  rafId = requestAnimationFrame(() => {
+    if (current >= 0 && items[current].img) {
+      render(canvas, ctx, items[current].img, readOpts());
+    }
+  });
+}
+
+/* ---------- 图片加载与列表 ---------- */
+function loadImg(item) {
+  if (item.img) return Promise.resolve(item.img);
+  return new Promise((res, rej) => {
+    const im = new Image();
+    im.onload = () => { item.img = im; res(im); };
+    im.onerror = () => rej(new Error(`无法读取：${item.name}`));
+    im.src = item.url;
+  });
+}
+
+function renderThumbs() {
+  const box = $('thumbs');
+  box.innerHTML = '';
+  items.forEach((it, i) => {
+    const d = document.createElement('div');
+    d.className = 'thumb' + (i === current ? ' active' : '');
+    d.title = it.name;
+    const im = document.createElement('img');
+    im.src = it.url;
+    d.appendChild(im);
+    d.onclick = () => select(i);
+    box.appendChild(d);
+  });
+}
+
+async function select(i) {
+  current = i;
+  renderThumbs();
+  const it = items[i];
+  try {
+    const img = await loadImg(it);
+    if (current !== i) return;   // 用户已切换到其他图片
+    $('emptyTip').hidden = true;
+    canvas.hidden = false;
+    render(canvas, ctx, img, readOpts());
+    updateInfo();
+    $('dlCurrent').disabled = busy;
+    $('dlAll').disabled = busy;
+  } catch (err) {
+    flash(err.message);
+  }
+}
+
+function isImage(f) {
+  return (f.type && f.type.startsWith('image/')) || /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name);
+}
+
+// 返回成功导入的数量；不负责提示，由调用方决定提示内容
+function addFiles(files) {
+  const list = Array.from(files).filter(isImage);
+  if (!list.length) return 0;
+  list.sort((a, b) => a.name.localeCompare(b.name, 'zh', { numeric: true }));
+  for (const f of list) {
+    items.push({ file: f, name: f.name, url: URL.createObjectURL(f), img: null });
+  }
+  renderThumbs();
+  if (current < 0) select(0);
+  return list.length;
+}
+
+/* ---------- 递归读取文件夹（单个失败不影响其他文件） ---------- */
+async function readEntry(entry) {
+  if (entry.isFile) {
+    try {
+      return [await new Promise((res, rej) => entry.file(res, rej))];
+    } catch (err) {
+      console.warn('读取文件失败：', entry.name, err);
+      return [];
+    }
+  }
+  if (entry.isDirectory) {
+    const reader = entry.createReader();
+    let all = [];
+    try {
+      let batch;
+      do {
+        batch = await new Promise((res, rej) => reader.readEntries(res, rej));
+        all = all.concat(batch);
+      } while (batch.length);   // readEntries 每次只返回一部分，需循环读完
+    } catch (err) {
+      console.warn('读取文件夹失败：', entry.name, err);
+      return [];
+    }
+    const out = [];
+    for (const e of all) {
+      for (const f of await readEntry(e)) out.push(f);
+    }
+    return out;
+  }
+  return [];
+}
+
+/* ---------- 拖放 ---------- */
+let dragDepth = 0;
+const hasFiles = e => Array.from(e.dataTransfer?.types || []).includes('Files');
+const setDragging = on => document.body.classList.toggle('dragging', on);
+
+window.addEventListener('dragenter', e => {
+  if (!hasFiles(e)) return;
+  e.preventDefault();
+  dragDepth++;
+  setDragging(true);
+});
+
+window.addEventListener('dragover', e => {
+  e.preventDefault();   // 必须取消默认行为，否则 drop 不会触发
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
+});
+
+window.addEventListener('dragleave', e => {
+  if (!hasFiles(e)) return;
+  dragDepth = Math.max(0, dragDepth - 1);
+  if (dragDepth === 0) setDragging(false);
+});
+
+// 拖出窗口、按 Esc 等情况下，兜底清除拖拽状态
+window.addEventListener('blur', () => { dragDepth = 0; setDragging(false); });
+
+window.addEventListener('drop', async e => {
+  e.preventDefault();   // 阻止浏览器直接打开图片
+  dragDepth = 0;
+  setDragging(false);
+  const dt = e.dataTransfer;
+  if (!dt) { flash('未获取到拖拽数据'); return; }
+
+  // ===== 第一步：同步读取（必须在 drop 事件的同步阶段完成，之后 dt 会失效） =====
+  const directFiles = Array.from(dt.files || []);
+  const dirEntries = [];
+  const itemFiles = [];
+  const dtItems = Array.from(dt.items || []);
+
+  for (const it of dtItems) {
+    if (it.kind !== 'file') continue;
+    const en = it.webkitGetAsEntry ? it.webkitGetAsEntry() : null;
+    if (en && en.isDirectory) {
+      dirEntries.push(en);
+    } else {
+      const f = it.getAsFile ? it.getAsFile() : null;
+      if (f) itemFiles.push(f);
+    }
+  }
+
+  // ===== 第二步：汇总文件（三层兜底） =====
+  let files = directFiles.length ? directFiles : itemFiles;
+  try {
+    for (const d of dirEntries) {
+      for (const f of await readEntry(d)) files.push(f);
+    }
+  } catch (err) {
+    console.error('读取文件夹失败：', err);
+  }
+
+  const imported = addFiles(files);
+  if (imported > 0) {
+    flash(`已导入 ${imported} 张图片`);
+  } else {
+    console.info('拖入内容诊断：', { dtFiles: directFiles.length, dtItems: dtItems.length, folders: dirEntries.length, types: Array.from(dt.types || []) });
+    flash(`拖入 ${dtItems.length || directFiles.length} 项，但未识别到图片。请从资源管理器或访达直接拖入，不要从网页上拖拽图片。`, 6000);
+  }
+});
+
+/* ---------- 按钮选择 ---------- */
+function importFromInput(list) {
+  const n = addFiles(list);
+  flash(n ? `已导入 ${n} 张图片` : '没有找到可导入的图片文件');
+}
+$('pickFiles').onclick = () => $('fileInput').click();
+$('pickFolder').onclick = () => $('folderInput').click();
+$('fileInput').addEventListener('change', e => { importFromInput(e.target.files); e.target.value = ''; });
+$('folderInput').addEventListener('change', e => { importFromInput(e.target.files); e.target.value = ''; });
+
+$('clearAll').onclick = () => {
+  items.forEach(it => URL.revokeObjectURL(it.url));
+  items = [];
+  current = -1;
+  canvas.hidden = true;
+  $('emptyTip').hidden = false;
+  renderThumbs();
+  $('dlCurrent').disabled = true;
+  $('dlAll').disabled = true;
+  setInfo('');
+};
+
+/* ---------- 导出 ---------- */
+function timestamp() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}${p(d.getSeconds())}`;
+}
+
+function baseName() {
+  const v = $('fname').value.trim().replace(/[\\/:*?"<>|]/g, '_');
+  return v || timestamp();
+}
+
+function extOf(fmt) {
+  return fmt.split('/')[1].replace('jpeg', 'jpg');
+}
+
+function toBlob(cv, fmt) {
+  const q = fmt === 'image/png' ? undefined : +$('quality').value / 100;
+  return new Promise(res => cv.toBlob(res, fmt, q));
+}
+
+function save(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
+function setBusy(on) {
+  busy = on;
+  $('dlCurrent').disabled = on || current < 0;
+  $('dlAll').disabled = on || !items.length;
+}
+
+async function exportOne(item, opts, fmt, name) {
+  const img = await loadImg(item);
+  render(exportCanvas, ectx, img, opts);
+  const blob = await toBlob(exportCanvas, fmt);
+  if (!blob) throw new Error(`导出失败：${item.name}`);
+  save(blob, name);
+}
+
+$('dlCurrent').onclick = async () => {
+  if (current < 0 || busy) return;
+  setBusy(true);
+  try {
+    const fmt = $('format').value;
+    await exportOne(items[current], readOpts(), fmt, `${baseName()}.${extOf(fmt)}`);
+  } catch (err) {
+    flash(err.message);
+  } finally {
+    setBusy(false);
+  }
+};
+
+$('dlAll').onclick = async () => {
+  if (!items.length || busy) return;
+  setBusy(true);
+  const fmt = $('format').value;
+  const base = baseName();          // 同一批次使用同一个名称
+  const n = items.length;
+  const opts = readOpts();
+  let ok = 0;
+  try {
+    for (let i = 0; i < n; i++) {
+      flash(`正在导出 ${i + 1}/${n} …`, 60000);
+      const suffix = n > 1 ? `_${String(i + 1).padStart(3, '0')}` : '';
+      try {
+        await exportOne(items[i], opts, fmt, `${base}${suffix}.${extOf(fmt)}`);
+        ok++;
+      } catch (err) {
+        console.error(err);
+      }
+      await new Promise(r => setTimeout(r, 400));   // 间隔一下，避免浏览器拦截连续下载
+    }
+    flash(`导出完成：成功 ${ok}/${n} 张`);
+  } finally {
+    setBusy(false);
+  }
+};
+
+/* ---------- 初始化 ---------- */
+SETTINGS.forEach(id => {
+  $(id).addEventListener('input', refresh);
+  $(id).addEventListener('change', refresh);
+});
+updateLabels();
+</script>
+</body>
+</html>
