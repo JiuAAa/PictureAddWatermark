@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>离线图片水印工具</title>
+<title>图片添加水印工具</title>
 <style>
   :root {
     --bg: #0e1116;
@@ -28,7 +28,6 @@
     -webkit-font-smoothing: antialiased;
   }
 
-  /* ---------- 顶栏 ---------- */
   header {
     flex: 0 0 auto; position: relative; z-index: 5;
     display: flex; align-items: center; gap: 14px;
@@ -61,7 +60,6 @@
     color: var(--accent-2); white-space: nowrap;
   }
 
-  /* ---------- 布局 ---------- */
   .app { flex: 1; display: flex; min-height: 0; }
   .sidebar {
     width: 340px; flex: 0 0 340px; overflow-y: auto; overscroll-behavior: contain;
@@ -82,7 +80,6 @@
     letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
   }
 
-  /* 修正间距逻辑：改用 margin-bottom，并清理容易冲突的 first-of-type */
   .field { margin-bottom: 20px; }
   .field:last-child { margin-bottom: 0; }
   .field-head {
@@ -174,7 +171,6 @@
 
   .hint { font-size: 11.5px; color: var(--muted); line-height: 1.65; margin: 12px 0 0; }
 
-  /* ---------- 预览区 ---------- */
   .stage { flex: 1; display: flex; flex-direction: column; min-width: 0; }
   .preview {
     flex: 1; display: flex; align-items: center; justify-content: center;
@@ -201,7 +197,6 @@
   }
   .empty small { font-size: 12.5px; opacity: .8; }
 
-  /* ---------- 缩略图 ---------- */
   .thumbs {
     flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
     overflow-x: auto; overflow-y: hidden; padding: 10px 14px;
@@ -236,7 +231,6 @@
   .thumb:hover .del { opacity: 1; }
   .thumb .del:hover { background: var(--err); }
 
-  /* ---------- 拖拽遮罩 ---------- */
   #dropOverlay {
     position: fixed; inset: 0; z-index: 90; display: none;
     align-items: center; justify-content: center; pointer-events: none;
@@ -250,7 +244,6 @@
   }
   .drop-box small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
 
-  /* ---------- Toast ---------- */
   #toasts {
     position: fixed; right: 18px; bottom: 18px; z-index: 100;
     display: flex; flex-direction: column; gap: 8px; align-items: flex-end;
@@ -267,12 +260,21 @@
   .toast.ok { border-color: rgba(63,185,80,.45); }
   .toast.err { border-color: rgba(248,81,73,.5); }
   .toast.warn { border-color: rgba(210,153,34,.5); }
+
+  #exportHint a {
+    color: #4da3ff;
+    text-decoration: none;
+    transition: 0.2s;
+  }
+  #exportHint a:hover {
+    color: #7cc4ff;
+  }
 </style>
 </head>
 <body>
 
 <header>
-  <h1><span class="logo">◈</span>离线图片水印工具</h1>
+  <h1><span class="logo">◈</span>图片添加水印工具</h1>
   <span id="status"></span>
   <div class="progress" id="progress" hidden>
     <div class="bar" id="progressFill"></div>
@@ -293,20 +295,20 @@
       <div class="btn-stack">
         <button id="clearAll" class="danger">清空列表</button>
       </div>
-      <p class="hint">支持拖拽图片或整个文件夹到窗口任意位置。<br>快捷键：← / → 切换图片，Ctrl+O 选择文件。</p>
+      <p class="hint">快捷键：← / → 切换图片，Ctrl+O 选择文件。</p>
     </section>
 
     <!-- 内容 -->
     <section class="card">
       <h3>水印内容</h3>
       <div class="field">
-        <div class="field-head"><span>文字</span></div>
+        <div class="field-head"><span>文本</span></div>
         <input type="text" id="text" value="https://t.me/BGG_Home" spellcheck="false">
       </div>
       <div class="field">
         <div class="field-head"><span>排列模式</span></div>
         <select id="mode">
-          <option value="tile">平铺（砖块错位）</option>
+          <option value="tile">平铺</option>
           <option value="center">居中</option>
           <option value="topLeft">左上角</option>
           <option value="topRight">右上角</option>
@@ -317,11 +319,11 @@
       </div>
       <div id="tileOpts">
         <div class="field">
-          <div class="field-head"><span>水平间距（倍字号）</span><span class="val" id="gapHVal">2×</span></div>
+          <div class="field-head"><span>水平间距</span><span class="val" id="gapHVal">2×</span></div>
           <input type="range" id="gapH" min="0" max="30" step="0.1" value="2">
         </div>
         <div class="field">
-          <div class="field-head"><span>行间距（倍字号）</span><span class="val" id="gapVVal">3×</span></div>
+          <div class="field-head"><span>行间距</span><span class="val" id="gapVVal">3×</span></div>
           <input type="range" id="gapV" min="0.5" max="30" step="0.1" value="3">
         </div>
         <div class="field">
@@ -358,7 +360,7 @@
       </div>
 
       <div class="field">
-        <div class="field-head"><span>字号（占图片宽度）</span><span class="val" id="sizeVal">4%</span></div>
+        <div class="field-head"><span>字体大小</span><span class="val" id="sizeVal">4%</span></div>
         <input type="range" id="size" min="1" max="15" value="4">
       </div>
       <div class="field">
@@ -366,7 +368,7 @@
         <input type="color" id="color" value="#ffffff">
       </div>
       <div class="field">
-        <div class="field-head"><span>描边宽度（占字号）</span><span class="val" id="strokeWVal">5%</span></div>
+        <div class="field-head"><span>描边宽度</span><span class="val" id="strokeWVal">5%</span></div>
         <input type="range" id="strokeW" min="0" max="20" value="5">
       </div>
       <div class="field">
@@ -389,7 +391,7 @@
       <label class="check"><input type="checkbox" id="shadowOn" checked> 启用水印阴影</label>
       <div id="shadowOpts">
         <div class="field">
-          <div class="field-head"><span>模糊半径（占字号）</span><span class="val" id="shadowBlurVal">12%</span></div>
+          <div class="field-head"><span>模糊半径</span><span class="val" id="shadowBlurVal">12%</span></div>
           <input type="range" id="shadowBlur" min="0" max="100" value="12">
         </div>
         <div class="field">
@@ -432,14 +434,14 @@
         <button id="dlCurrent" class="primary" disabled>保存当前图片</button>
         <button id="dlAll" disabled>下载全部</button>
       </div>
-      <p class="hint" id="exportHint"></p>
+      <p class="hint" id="exportHint" style="text-align: center;"></p>
     </section>
 
   </aside>
 
   <main class="stage">
     <div class="preview" id="previewArea">
-      <div class="empty" id="emptyTip">把图片或文件夹拖到这里<br><small>支持多张图片，支持整个文件夹</small></div>
+      <div class="empty" id="emptyTip">把图片或文件夹拖到这里</div>
       <canvas id="canvas" hidden></canvas>
       <div id="customHint" class="custom-hint" hidden>点击预览区放置水印</div>
     </div>
@@ -448,7 +450,7 @@
 </div>
 
 <div id="dropOverlay">
-  <div class="drop-box">松开鼠标以导入图片<small>支持多张图片与整个文件夹</small></div>
+  <div class="drop-box">导入图片</div>
 </div>
 <div id="toasts"></div>
 
@@ -456,9 +458,7 @@
 <input type="file" id="folderInput" webkitdirectory hidden>
 
 <script>
-/* =========================================================
-   基础工具
-   ========================================================= */
+
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const nextFrame = () => new Promise(r => requestAnimationFrame(() => setTimeout(r, 0)));
@@ -515,9 +515,6 @@ function setProgress(p, text) {
   $('progressText').textContent = text || '';
 }
 
-/* =========================================================
-   设置读写与持久化
-   ========================================================= */
 const LABEL_MAP = {
   size:       ['sizeVal',       v => v + '%'],
   strokeW:    ['strokeWVal',    v => v + '%'],
@@ -589,8 +586,8 @@ function updateLabels() {
     $('askSaveWrap').classList.add('disabled');
   }
 
-  $('exportHint').textContent = canSaveAs
-    ? '勾选「另存为」后，保存时会弹出系统对话框让你选择位置；否则直接下载到默认目录。'
+  $('exportHint').innerHTML = canSaveAs
+    ? '❤️ 作者频道: <a href="https://t.me/BGG_Home" target="_blank">【BGG】防失联 🧸</a>'
     : '当前浏览器不支持「另存为」对话框，将使用默认下载目录。';
 }
 
@@ -762,7 +759,6 @@ function render(cv, c, img, o, maxDim = 0) {
     c.restore();
 
   } else {
-    // 四角模式：根据旋转角度计算真实包围盒，防止溢出
     const pad = fs;
     const metrics = c.measureText(o.text);
     const tw = metrics.width;
@@ -815,9 +811,6 @@ function refresh() {
   rafId = requestAnimationFrame(drawPreview);
 }
 
-/* =========================================================
-   图片列表
-   ========================================================= */
 function loadImg(item) {
   if (item.img) return Promise.resolve(item.img);
   if (item.pending) return item.pending;
@@ -960,9 +953,6 @@ async function readEntry(entry) {
   return [];
 }
 
-/* =========================================================
-   拖放
-   ========================================================= */
 let dragDepth = 0;
 const hasFiles = e => Array.from(e.dataTransfer?.types || []).includes('Files');
 const setDragging = on => document.body.classList.toggle('dragging', on);
@@ -1043,13 +1033,10 @@ window.addEventListener('drop', async e => {
   if (imported > 0) {
     toast(`已导入 ${imported} 张图片`, 'ok');
   } else {
-    toast('未识别到图片。请从资源管理器 / 访达直接拖入文件或文件夹，不要从网页拖拽。', 'warn', 6000);
+    toast('未识别到图片。', 'warn', 6000);
   }
 });
 
-/* =========================================================
-   输入按钮与自定义位置
-   ========================================================= */
 function importFromInput(list) {
   const n = addFiles(list);
   if (n) toast(`已导入 ${n} 张图片`, 'ok');
@@ -1088,9 +1075,6 @@ canvas.addEventListener('click', e => {
   refresh();
 });
 
-/* =========================================================
-   导出
-   ========================================================= */
 function timestamp() {
   const d = new Date();
   const p = n => String(n).padStart(2, '0');
@@ -1357,7 +1341,7 @@ $('dlAll').onclick = async () => {
 
     } else {
       if (wantSaveAs()) {
-        toast('提示：逐张另存为将连续弹出保存对话框，可按 Esc 取消', 'info', 4000);
+        toast('提示：逐张另存为将连续弹出保存对话框。', 'info', 4000);
         await sleep(400);
       }
 
