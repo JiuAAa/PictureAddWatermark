@@ -2,46 +2,43 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content">
 <title>图片添加水印工具</title>
 <style>
   :root {
     color-scheme: dark;
-
     --bg: #06040d;
     --bg-2: #0b0618;
-
     --panel: rgba(22, 13, 42, .72);
     --panel-2: rgba(38, 22, 70, .55);
     --input: rgba(38, 22, 70, .72);
     --input-hi: rgba(56, 33, 100, .82);
-
     --border: rgba(139, 92, 246, .20);
     --border-strong: rgba(167, 139, 250, .42);
-
     --text: #ece7ff;
     --muted: #9b93c4;
-
     --accent: #a78bfa;
     --accent-2: #e879f9;
     --accent-3: #7c3aed;
-
     --ok: #4ade80;
     --warn: #fbbf24;
     --err: #fb7185;
-
     --glow: 0 0 22px -4px rgba(167, 139, 250, .75);
   }
 
   * { box-sizing: border-box; }
-  html, body { height: 100%; }
+  html, body { 
+    height: 100%; 
+    /* 防止移动端缩放和双击放大 */
+    touch-action: pan-x pan-y;
+    -webkit-text-size-adjust: 100%;
+  }
 
   body {
     margin: 0; overflow: hidden; display: flex; flex-direction: column;
     color: var(--text); font-size: 14px;
     font-family: system-ui, -apple-system, "Segoe UI", "Microsoft YaHei", "PingFang SC", sans-serif;
     -webkit-font-smoothing: antialiased;
-
     background:
       radial-gradient(1200px 820px at 12% -12%, rgba(124, 58, 237, .30), transparent 62%),
       radial-gradient(900px 700px at 92% -6%, rgba(232, 121, 249, .16), transparent 58%),
@@ -51,10 +48,7 @@
 
   ::selection { background: rgba(167, 139, 250, .38); color: #fff; }
 
-  #stars {
-    position: fixed; inset: 0; z-index: 0;
-    display: block; pointer-events: none;
-  }
+  #stars { position: fixed; inset: 0; z-index: 0; display: block; pointer-events: none; }
 
   header {
     flex: 0 0 auto; position: relative; z-index: 5;
@@ -125,9 +119,7 @@
     background: linear-gradient(158deg, rgba(48, 28, 88, .46), rgba(20, 11, 38, .62));
     border: 1px solid var(--border);
     border-radius: 14px; padding: 14px;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .05),
-      0 16px 34px -28px rgba(0, 0, 0, .95);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 16px 34px -28px rgba(0, 0, 0, .95);
     transition: border-color .28s, box-shadow .28s;
     animation: riseIn .55s cubic-bezier(.22, 1, .36, 1) backwards;
   }
@@ -138,9 +130,7 @@
   }
   .card:hover {
     border-color: rgba(167, 139, 250, .38);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .08),
-      0 0 30px -10px rgba(139, 92, 246, .75);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 0 30px -10px rgba(139, 92, 246, .75);
   }
   .card:nth-child(1) { animation-delay: .02s; }
   .card:nth-child(2) { animation-delay: .07s; }
@@ -151,8 +141,7 @@
   .card h3 {
     margin: 0 0 13px; font-size: 11px; font-weight: 700;
     letter-spacing: .16em; text-transform: uppercase;
-    color: #b3a6e0;
-    display: flex; align-items: center; gap: 8px;
+    color: #b3a6e0; display: flex; align-items: center; gap: 8px;
   }
   .card h3::before {
     content: ''; width: 6px; height: 6px; border-radius: 2px;
@@ -252,8 +241,7 @@
     background: linear-gradient(180deg, rgba(58, 34, 102, .78), rgba(34, 19, 64, .80));
     color: var(--text); padding: 9px 12px; cursor: pointer;
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .06);
-    transition: background .18s, border-color .18s, transform .06s,
-                box-shadow .22s, opacity .18s;
+    transition: background .18s, border-color .18s, transform .06s, box-shadow .22s, opacity .18s;
   }
   button:hover:not(:disabled) {
     border-color: rgba(196, 181, 253, .62);
@@ -267,18 +255,12 @@
   button.primary {
     background: linear-gradient(135deg, #8b5cf6, #c026d3 58%, #e879f9);
     border-color: rgba(240, 171, 252, .55);
-    color: #fff; font-weight: 600;
-    letter-spacing: .02em;
-    box-shadow:
-      0 8px 26px -10px rgba(168, 85, 247, 1),
-      inset 0 1px 0 rgba(255, 255, 255, .32);
+    color: #fff; font-weight: 600; letter-spacing: .02em;
+    box-shadow: 0 8px 26px -10px rgba(168, 85, 247, 1), inset 0 1px 0 rgba(255, 255, 255, .32);
   }
   button.primary:hover:not(:disabled) {
     background: linear-gradient(135deg, #9d74f8, #d33ae4 58%, #f58cfb);
-    box-shadow:
-      0 10px 32px -10px rgba(217, 70, 239, 1),
-      0 0 30px -12px rgba(232, 121, 249, 1),
-      inset 0 1px 0 rgba(255, 255, 255, .4);
+    box-shadow: 0 10px 32px -10px rgba(217, 70, 239, 1), 0 0 30px -12px rgba(232, 121, 249, 1), inset 0 1px 0 rgba(255, 255, 255, .4);
   }
 
   button.danger { color: #ffb3c0; border-color: rgba(251, 113, 133, .28); }
@@ -295,16 +277,10 @@
     display: flex; align-items: center; gap: 8px; cursor: pointer;
     padding: 7px 0; font-size: 13px; color: #cbc3ee; user-select: none;
   }
-  .check input {
-    width: 15px; height: 15px; margin: 0; cursor: pointer;
-    accent-color: #a78bfa; flex: 0 0 auto;
-  }
+  .check input { width: 15px; height: 15px; margin: 0; cursor: pointer; accent-color: #a78bfa; flex: 0 0 auto; }
   .check.disabled { opacity: .42; cursor: not-allowed; }
 
-  .style-checks {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 4px;
-    margin-top: 10px; margin-bottom: 16px;
-  }
+  .style-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 10px; margin-bottom: 16px; }
   .style-checks .check { padding: 4px 0; font-size: 12px; }
 
   .hint { font-size: 11.5px; color: #8d84b3; line-height: 1.7; margin: 12px 0 0; }
@@ -322,12 +298,10 @@
   .preview::before {
     content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
     background-image: radial-gradient(rgba(167, 139, 250, .5) 1px, transparent 1px);
-    background-size: 40px 40px;
-    opacity: .15;
+    background-size: 40px 40px; opacity: .15;
     -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 76%);
     mask-image: radial-gradient(circle at 50% 50%, #000 20%, transparent 76%);
   }
-
   .preview::after {
     content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0;
     box-shadow: inset 0 0 130px -40px rgba(88, 28, 135, .32);
@@ -337,17 +311,11 @@
     position: relative; z-index: 1;
     max-width: 100%; max-height: 100%;
     border-radius: 10px; background: #000;
-    box-shadow:
-      0 28px 70px -24px rgba(0, 0, 0, .95),
-      0 0 0 1px rgba(167, 139, 250, .28),
-      0 0 60px -16px rgba(139, 92, 246, .85);
+    box-shadow: 0 28px 70px -24px rgba(0, 0, 0, .95), 0 0 0 1px rgba(167, 139, 250, .28), 0 0 60px -16px rgba(139, 92, 246, .85);
     transition: box-shadow .3s;
   }
   #canvas:hover {
-    box-shadow:
-      0 28px 70px -24px rgba(0, 0, 0, .95),
-      0 0 0 1px rgba(196, 181, 253, .5),
-      0 0 80px -14px rgba(167, 139, 250, 1);
+    box-shadow: 0 28px 70px -24px rgba(0, 0, 0, .95), 0 0 0 1px rgba(196, 181, 253, .5), 0 0 80px -14px rgba(167, 139, 250, 1);
   }
 
   .custom-hint {
@@ -366,10 +334,11 @@
     position: relative; z-index: 1;
     color: #a79ed0; text-align: center; line-height: 1.9; font-size: 14px;
     border: 1px dashed rgba(167, 139, 250, .34); border-radius: 20px;
-    padding: 46px 60px;
+    padding: 46px 60px; cursor: pointer; transition: border-color .2s, box-shadow .2s;
     background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, .14), transparent 72%);
     box-shadow: inset 0 0 60px -22px rgba(139, 92, 246, .9);
   }
+  .empty:hover { border-color: rgba(167, 139, 250, .6); box-shadow: inset 0 0 60px -22px rgba(139, 92, 246, 1); }
   .empty::before {
     content: '✦'; display: block; font-size: 26px; line-height: 1;
     color: #d8b4fe; margin-bottom: 12px;
@@ -385,19 +354,18 @@
     border-top: 1px solid rgba(139, 92, 246, .22);
     min-height: 92px;
     box-shadow: 0 -14px 34px -26px rgba(139, 92, 246, .9);
+    scroll-behavior: smooth;
   }
   .thumbs::-webkit-scrollbar { height: 8px; }
   .thumbs::-webkit-scrollbar-track { background: transparent; }
-  .thumbs::-webkit-scrollbar-thumb {
-    background: linear-gradient(90deg, rgba(139, 92, 246, .5), rgba(217, 70, 239, .5));
-    border-radius: 4px;
-  }
+  .thumbs::-webkit-scrollbar-thumb { background: linear-gradient(90deg, rgba(139, 92, 246, .5), rgba(217, 70, 239, .5)); border-radius: 4px; }
+  
   .thumb {
     position: relative; flex: 0 0 68px; height: 68px;
     border-radius: 10px; overflow: hidden; cursor: pointer;
     border: 1px solid rgba(139, 92, 246, .24);
     background: var(--input);
-    transition: border-color .18s, transform .18s, box-shadow .22s;
+    transition: border-color .18s, transform .18s, box-shadow .22s, opacity .2s;
   }
   .thumb:hover {
     transform: translateY(-3px);
@@ -406,11 +374,12 @@
   }
   .thumb.active {
     border-color: #d8b4fe;
-    box-shadow:
-      0 0 0 2px rgba(167, 139, 250, .28),
-      0 0 26px -4px rgba(196, 132, 252, .95);
+    box-shadow: 0 0 0 2px rgba(167, 139, 250, .28), 0 0 26px -4px rgba(196, 132, 252, .95);
   }
-  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb.dragging { opacity: 0.4; transform: scale(0.95); }
+  .thumb.drag-over { border-color: #e879f9; box-shadow: 0 0 15px rgba(232, 121, 249, .6); transform: scale(1.05); }
+  
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; pointer-events: none; }
   .thumb .idx {
     position: absolute; left: 3px; bottom: 3px; font-size: 10px; line-height: 1.6;
     padding: 0 5px; border-radius: 5px; color: #f3e8ff;
@@ -425,12 +394,26 @@
     background: rgba(20, 8, 34, .78); color: #fff;
     display: grid; place-items: center;
     opacity: 0; transition: opacity .15s, background .15s, box-shadow .15s;
+    z-index: 2;
   }
   .thumb:hover .del { opacity: 1; }
   .thumb .del:hover {
     background: rgba(244, 63, 94, .92);
     box-shadow: 0 0 14px rgba(244, 63, 94, .9);
     transform: none;
+  }
+
+  /* 多选样式 */
+  .thumb.selected {
+    border-color: #4ade80;
+    box-shadow: 0 0 0 2px rgba(74, 222, 128, .4), 0 0 20px rgba(74, 222, 128, .5);
+  }
+  .thumb.selected::after {
+    content: '✓';
+    position: absolute; top: 4px; left: 4px; width: 18px; height: 18px;
+    background: #4ade80; color: #06040d; border-radius: 50%;
+    display: grid; place-items: center; font-size: 12px; font-weight: bold; z-index: 2;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.5);
   }
 
   #dropOverlay {
@@ -448,9 +431,7 @@
     font-size: 18px; letter-spacing: .06em; color: #e9d5ff;
     background: radial-gradient(circle at 50% 0%, rgba(139, 92, 246, .26), transparent 72%);
     text-align: center; line-height: 1.8;
-    box-shadow:
-      0 0 70px -12px rgba(139, 92, 246, .8),
-      inset 0 0 50px -14px rgba(167, 139, 250, .55);
+    box-shadow: 0 0 70px -12px rgba(139, 92, 246, .8), inset 0 0 50px -14px rgba(167, 139, 250, .55);
     animation: pulseGlow 2.4s ease-in-out infinite;
   }
   .drop-box small { display: block; font-size: 12.5px; color: var(--muted); margin-top: 6px; }
@@ -466,9 +447,7 @@
     color: var(--text);
     background: linear-gradient(158deg, rgba(50, 28, 92, .96), rgba(20, 11, 38, .97));
     border: 1px solid rgba(167, 139, 250, .34);
-    box-shadow:
-      0 20px 44px -20px rgba(0, 0, 0, .95),
-      0 0 30px -14px rgba(139, 92, 246, .95);
+    box-shadow: 0 20px 44px -20px rgba(0, 0, 0, .95), 0 0 30px -14px rgba(139, 92, 246, .95);
     backdrop-filter: blur(10px);
     opacity: 0; transform: translateY(12px) scale(.98);
     transition: opacity .26s, transform .26s;
@@ -478,35 +457,212 @@
   .toast.err { border-color: rgba(251, 113, 133, .55); box-shadow: 0 20px 44px -20px rgba(0,0,0,.95), 0 0 30px -14px rgba(251,113,133,.9); }
   .toast.warn { border-color: rgba(251, 191, 36, .5); box-shadow: 0 20px 44px -20px rgba(0,0,0,.95), 0 0 30px -14px rgba(251,191,36,.85); }
 
-  #exportHint a {
-    color: #d8b4fe;
-    text-decoration: none;
-    transition: color .2s, border-color .2s, text-shadow .2s;
-  }
-  #exportHint a:hover {
-    color: #f5d0fe;
-    text-shadow: 0 0 14px rgba(232, 121, 249, .95);
-  }
+  #exportHint a { color: #d8b4fe; text-decoration: none; transition: color .2s, text-shadow .2s; }
+  #exportHint a:hover { color: #f5d0fe; text-shadow: 0 0 14px rgba(232, 121, 249, .95); }
 
-  @keyframes riseIn {
-    from { opacity: 0; transform: translateY(10px); }
-    to   { opacity: 1; transform: none; }
+  /* 底部弹出菜单 (ActionSheet) */
+  #actionSheet {
+    position: fixed; inset: 0; z-index: 200; display: none;
   }
-  @keyframes twinkle {
-    0%, 100% { opacity: .45; transform: scale(.92); }
-    50%      { opacity: 1;   transform: scale(1.08); }
+  #actionSheet.show { display: flex; flex-direction: column; justify-content: flex-end; }
+  .as-mask {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(2px); opacity: 0; transition: opacity 0.3s;
   }
+  #actionSheet.show .as-mask { opacity: 1; }
+  .as-content {
+    position: relative; background: #1a102e; border-radius: 20px 20px 0 0;
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: translateY(100%); transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    border-top: 1px solid rgba(139, 92, 246, 0.3);
+    display: flex; flex-direction: column; gap: 8px;
+    max-width: 600px; margin: 0 auto; width: 100%;
+  }
+  #actionSheet.show .as-content { transform: translateY(0); }
+  .as-btn {
+    width: 100%; padding: 14px; font-size: 16px; border-radius: 12px;
+    background: rgba(56, 33, 100, .5); border: 1px solid rgba(139, 92, 246, .2);
+    color: #ece7ff; text-align: center;
+  }
+  .as-btn.danger { color: #ffb3c0; }
+  .as-btn.cancel { margin-top: 8px; background: transparent; border-color: transparent; color: #9b93c4; }
+
+  /* 多选操作栏：悬浮在顶部 */
+  #multiBar {
+    position: fixed; 
+    top: calc(64px + env(safe-area-inset-top, 0px)); 
+    left: 50%; transform: translateX(-50%) translateY(-20px) scale(0.95);
+    width: calc(100% - 24px); max-width: 600px;
+    z-index: 150;
+    background: linear-gradient(180deg, rgba(30, 18, 54, .95), rgba(11, 6, 22, .98));
+    border: 1px solid rgba(139, 92, 246, .3);
+    border-radius: 12px;
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.6);
+    opacity: 0; pointer-events: none; transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #multiBar.show { 
+    transform: translateX(-50%) translateY(0) scale(1); 
+    opacity: 1; pointer-events: auto; 
+  }
+  #multiBar .info { font-size: 14px; color: #cbc3ee; }
+  #multiBar .info b { color: #4ade80; font-size: 16px; margin: 0 2px; }
+  #multiBar .actions { display: flex; gap: 10px; }
+
+  @keyframes riseIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  @keyframes twinkle { 0%, 100% { opacity: .45; transform: scale(.92); } 50% { opacity: 1; transform: scale(1.08); } }
   @keyframes pulseGlow {
     0%, 100% { box-shadow: 0 0 55px -14px rgba(139, 92, 246, .7), inset 0 0 50px -16px rgba(167, 139, 250, .45); }
-    50%      { box-shadow: 0 0 95px -10px rgba(217, 70, 239, .9), inset 0 0 60px -12px rgba(232, 121, 249, .6); }
+    50% { box-shadow: 0 0 95px -10px rgba(217, 70, 239, .9), inset 0 0 60px -12px rgba(232, 121, 249, .6); }
   }
   @keyframes logoPulse {
     0%, 100% { box-shadow: 0 0 18px rgba(168, 85, 247, .6), inset 0 1px 0 rgba(255,255,255,.55); }
-    50%      { box-shadow: 0 0 28px rgba(232, 121, 249, .95), inset 0 1px 0 rgba(255,255,255,.7); }
+    50% { box-shadow: 0 0 28px rgba(232, 121, 249, .95), inset 0 1px 0 rgba(255,255,255,.7); }
   }
 
   @media (prefers-reduced-motion: reduce) {
     * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; }
+  }
+
+  /* =========================================================
+     移动端适配
+     ========================================================= */
+
+  #sidebarToggle, .sidebar-head, #sidebarMask { display: none; }
+
+  @media (max-width: 900px) {
+    * { -webkit-tap-highlight-color: transparent; }
+    body { height: 100dvh; overflow: hidden; }
+
+    /* 顶栏 */
+    header { gap: 10px; padding: 9px 12px; padding-top: calc(9px + env(safe-area-inset-top, 0px)); }
+    header h1 { font-size: 13.5px; letter-spacing: .02em; gap: 8px; min-width: 0; }
+    header h1 span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .logo { width: 24px; height: 24px; border-radius: 8px; font-size: 12px; }
+    #status { font-size: 11px; max-width: 40%; }
+    .progress span { font-size: 10px; top: 4px; }
+
+    #sidebarToggle {
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 4px;
+      width: 36px; height: 36px; padding: 0; flex: 0 0 auto;
+      border-radius: 10px;
+    }
+    #sidebarToggle span { display: block; width: 16px; height: 2px; border-radius: 2px; background: currentColor; opacity: .85; }
+
+    /* 抽屉化侧栏 */
+    .app { z-index: auto; }
+    .sidebar {
+      position: fixed; top: 0; bottom: 0; left: 0;
+      width: min(88vw, 342px); flex: none; z-index: 60;
+      padding: 0 12px calc(env(safe-area-inset-bottom, 0px) + 12px);
+      transform: translateX(-102%);
+      transition: transform .32s cubic-bezier(.22, 1, .36, 1);
+      border-right: 1px solid rgba(139, 92, 246, .26);
+      box-shadow: 22px 0 60px -26px rgba(0, 0, 0, .95);
+      -webkit-overflow-scrolling: touch; will-change: transform;
+    }
+    body.ui-open .sidebar { transform: translateX(0); }
+
+    .sidebar-head {
+      display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 6; margin: 0 -12px 0;
+      padding: calc(env(safe-area-inset-top, 0px) + 10px) 12px 10px;
+      font-size: 12px; letter-spacing: .16em; text-transform: uppercase;
+      color: #b3a6e0; background: linear-gradient(180deg, rgba(26, 14, 50, .98), rgba(14, 8, 28, .94));
+      border-bottom: 1px solid rgba(139, 92, 246, .20);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+    }
+    .sidebar-close {
+      width: 34px; height: 34px; padding: 0; flex: 0 0 auto;
+      display: grid; place-items: center; font-size: 15px; line-height: 1;
+      border-radius: 10px; color: #e9d5ff; transform: none;
+    }
+    .sidebar-close:hover:not(:disabled) { transform: none; }
+
+    #sidebarMask {
+      display: block; position: fixed; inset: 0; z-index: 55;
+      background: rgba(4, 2, 12, .62);
+      -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px);
+      opacity: 0; pointer-events: none; transition: opacity .3s ease;
+    }
+    body.ui-open #sidebarMask { opacity: 1; pointer-events: auto; }
+
+    /* 卡片与控件 */
+    .card { padding: 13px; border-radius: 13px; }
+    .card h3 { font-size: 10.5px; margin-bottom: 12px; }
+    .field { margin-bottom: 18px; }
+    .field-head { font-size: 12px; margin-bottom: 9px; }
+
+    input[type=text], select { font-size: 16px; height: 42px; }
+    input[type=color] { height: 40px; }
+    button { padding: 11px 12px; font-size: 13.5px; }
+    .btn-grid { gap: 9px; }
+
+    input[type=range] { height: 30px; margin-top: 2px; }
+    input[type=range]::-webkit-slider-runnable-track { height: 6px; }
+    input[type=range]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -8px; }
+    input[type=range]::-moz-range-track { height: 6px; }
+    input[type=range]::-moz-range-thumb { width: 20px; height: 20px; }
+
+    .check { padding: 9px 0; font-size: 13.5px; }
+    .check input { width: 18px; height: 18px; }
+    .style-checks { gap: 2px 8px; margin-bottom: 14px; }
+    .style-checks .check { font-size: 12.5px; padding: 6px 0; }
+
+    /* 预览区 */
+    .preview { padding: 14px; }
+    #canvas { border-radius: 8px; }
+    .empty { padding: 34px 26px; font-size: 13px; border-radius: 16px; max-width: 100%; }
+    .empty::before { font-size: 22px; }
+    .custom-hint { top: 10px; font-size: 11.5px; padding: 6px 14px; }
+
+    /* 缩略图条 */
+    .thumbs { min-height: 78px; padding: 9px 10px; gap: 7px; -webkit-overflow-scrolling: touch; }
+    .thumbs::-webkit-scrollbar { height: 6px; }
+    .thumb { flex: 0 0 58px; height: 58px; border-radius: 9px; }
+    .thumb:hover { transform: none; }
+    .thumb .del { display: none; } /* 移动端隐藏删除按钮 */
+
+    /* Toast 位置调整至顶部 */
+    #toasts {
+      top: calc(60px + env(safe-area-inset-top, 0px)); 
+      bottom: auto;
+      left: 12px; right: 12px;
+      align-items: center;
+    }
+    .toast { max-width: 90%; transform: translateY(-12px) scale(.98); }
+    .toast.show { transform: none; }
+
+    .drop-box { padding: 34px 30px; font-size: 15px; }
+
+    /* 移动端多选条微调 */
+    #multiBar {
+      top: calc(60px + env(safe-area-inset-top, 0px));
+      padding: 10px 14px;
+    }
+    #multiBar .actions button { padding: 8px 12px; font-size: 13px; }
+  }
+
+  @media (hover: none) {
+    .thumb:hover { transform: none; }
+  }
+
+  @media (max-width: 380px) {
+    header h1 { font-size: 12.5px; }
+    .sidebar { width: 92vw; }
+    .card { padding: 11px; }
+    .btn-grid { grid-template-columns: 1fr; }
+    .style-checks { grid-template-columns: 1fr 1fr; }
+  }
+
+  @media (max-width: 900px) and (orientation: landscape) and (max-height: 520px) {
+    .thumbs { min-height: 62px; padding: 6px 10px; }
+    .thumb { flex: 0 0 46px; height: 46px; }
+    .preview { padding: 8px; }
+    #multiBar { top: 52px; }
   }
 </style>
 </head>
@@ -515,7 +671,10 @@
 <canvas id="stars" aria-hidden="true"></canvas>
 
 <header>
-  <h1><span class="logo">◈</span>图片添加水印工具</h1>
+  <button id="sidebarToggle" aria-label="打开设置面板" aria-expanded="false" aria-controls="sidebar">
+    <span></span><span></span><span></span>
+  </button>
+  <h1><span class="logo">◈</span><span>图片添加水印工具</span></h1>
   <span id="status"></span>
   <div class="progress" id="progress" hidden>
     <div class="bar" id="progressFill"></div>
@@ -524,9 +683,12 @@
 </header>
 
 <div class="app">
-  <aside class="sidebar">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-head">
+      <span>设置</span>
+      <button id="sidebarClose" class="sidebar-close" aria-label="关闭设置面板">✕</button>
+    </div>
 
-    <!-- 导入 -->
     <section class="card">
       <h3>图片</h3>
       <div class="btn-grid">
@@ -539,7 +701,6 @@
       <p class="hint">快捷键：← / → 切换图片，Ctrl+O 选择文件。</p>
     </section>
 
-    <!-- 内容 -->
     <section class="card">
       <h3>水印内容</h3>
       <div class="field">
@@ -577,7 +738,6 @@
 
     <section class="card">
       <h3>文字样式</h3>
-
       <div class="field">
         <div class="field-head"><span>字体</span></div>
         <select id="fontFamily">
@@ -591,14 +751,12 @@
           <option value="'Courier New', monospace">Courier New</option>
         </select>
       </div>
-
       <div class="style-checks">
         <label class="check"><input type="checkbox" id="fontBold" checked> 粗体</label>
         <label class="check"><input type="checkbox" id="fontItalic"> 斜体</label>
         <label class="check"><input type="checkbox" id="fontUnderline"> 下划线</label>
         <label class="check"><input type="checkbox" id="fontStrikethrough"> 删除线</label>
       </div>
-
       <div class="field">
         <div class="field-head"><span>字体大小</span><span class="val" id="sizeVal">4%</span></div>
         <input type="range" id="size" min="1" max="15" value="4">
@@ -625,7 +783,6 @@
       </div>
     </section>
 
-    <!-- 阴影 -->
     <section class="card">
       <h3>阴影</h3>
       <label class="check"><input type="checkbox" id="shadowOn" checked> 启用水印阴影</label>
@@ -675,17 +832,37 @@
       </div>
       <p class="hint" id="exportHint" style="text-align: center;"></p>
     </section>
-
   </aside>
 
   <main class="stage">
     <div class="preview" id="previewArea">
-      <div class="empty" id="emptyTip">把图片或文件夹拖到这里</div>
+      <div class="empty" id="emptyTip">点击选择图片或文件夹</div>
       <canvas id="canvas" hidden></canvas>
       <div id="customHint" class="custom-hint" hidden>点击预览区放置水印</div>
     </div>
     <div class="thumbs" id="thumbs"></div>
   </main>
+</div>
+
+<div id="sidebarMask" aria-hidden="true"></div>
+
+<!-- 底部弹出菜单 -->
+<div id="actionSheet">
+  <div class="as-mask" id="asMask"></div>
+  <div class="as-content">
+    <button class="as-btn danger" id="asDelete">删除这张图片</button>
+    <button class="as-btn" id="asMulti">选择多张删除</button>
+    <button class="as-btn cancel" id="asCancel">取消</button>
+  </div>
+</div>
+
+<!-- 多选操作栏 -->
+<div id="multiBar">
+  <div class="info">已选 <b id="multiCount">0</b> 张</div>
+  <div class="actions">
+    <button class="danger" id="multiDelete">删除</button>
+    <button id="multiCancel">取消</button>
+  </div>
 </div>
 
 <div id="dropOverlay">
@@ -697,6 +874,63 @@
 <input type="file" id="folderInput" webkitdirectory hidden>
 
 <script>
+// ==========================================
+// 核心安全防护 (防右键、防快捷键、防调试)
+// ==========================================
+(function securityGuard() {
+  // 1. 禁止右键菜单
+  document.addEventListener('contextmenu', e => e.preventDefault());
+
+  // 2. 无限 debugger 防护（阻止控制台调试）
+  // 使用定时器，只要打开开发者工具就会断在 debugger 处
+  setInterval(() => {
+    (function () {
+      return false;
+    }
+    ['constructor']('debugger')
+    ['call']());
+  }, 1000);
+
+  // 3. 禁止 F12、Ctrl+Shift+I/J/C、Ctrl+U、Ctrl+S 等
+  // 拦截保存、查看源码等，保留 Ctrl+O
+  document.addEventListener('keydown', e => {
+    // 允许 Ctrl+O / Cmd+O
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
+      return; // 不拦截，放行给业务逻辑
+    }
+
+    // 拦截 F12
+    if (e.key === 'F12') {
+      e.preventDefault();
+      return false;
+    }
+
+    // 拦截常用开发者工具快捷键
+    if (e.ctrlKey || e.metaKey) {
+      if (e.shiftKey) {
+        const key = e.key.toUpperCase();
+        if (['I', 'J', 'C'].includes(key)) {
+          e.preventDefault();
+          return false;
+        }
+      }
+      const key = e.key.toUpperCase();
+      if (['U', 'S'].includes(key)) {
+        e.preventDefault();
+        return false;
+      }
+    }
+  }, true); // 在捕获阶段拦截，确保先执行
+
+  // 4. 防止移动端缩放（iOS Safari）
+  document.addEventListener('gesturestart', function(e) {
+    e.preventDefault();
+  });
+})();
+
+// ==========================================
+// 业务逻辑
+// ==========================================
 
 const $ = id => document.getElementById(id);
 const sleep = ms => new Promise(r => setTimeout(r, ms));
@@ -716,8 +950,16 @@ let items = [];
 let current = -1;
 let busy = false;
 let rafId = 0;
-let flashTimer = 0;
 let customPos = { x: 0.5, y: 0.5 };
+
+// 内部拖拽标识，防止触发全局的拖拽导入遮罩
+let isInternalDrag = false;
+
+// 多选相关状态
+let isMultiMode = false;
+let selectedIndices = new Set();
+let longPressTimer = null;
+let actionSheetTargetIndex = -1;
 
 function setInfo(text) { $('status').textContent = text; }
 
@@ -749,24 +991,19 @@ function setProgress(p, text) {
 }
 
 const LABEL_MAP = {
-  size:       ['sizeVal',       v => v + '%'],
-  strokeW:    ['strokeWVal',    v => v + '%'],
-  opacity:    ['opVal',         v => v + '%'],
-  rotate:     ['rotVal',        v => v + '°'],
-  gapH:       ['gapHVal',       v => v + '×'],
-  gapV:       ['gapVVal',       v => v + '×'],
-  shift:      ['shiftVal',      v => v + '%'],
-  quality:    ['qVal',          v => v + '%'],
-  shadowBlur: ['shadowBlurVal', v => v + '%'],
-  shadowX:    ['shadowXVal',    v => v + '%'],
-  shadowY:    ['shadowYVal',    v => v + '%']
+  size: ['sizeVal', v => v + '%'], strokeW: ['strokeWVal', v => v + '%'],
+  opacity: ['opVal', v => v + '%'], rotate: ['rotVal', v => v + '°'],
+  gapH: ['gapHVal', v => v + '×'], gapV: ['gapVVal', v => v + '×'],
+  shift: ['shiftVal', v => v + '%'], quality: ['qVal', v => v + '%'],
+  shadowBlur: ['shadowBlurVal', v => v + '%'], shadowX: ['shadowXVal', v => v + '%'],
+  shadowY: ['shadowYVal', v => v + '%']
 };
 
 const SETTING_IDS = [
   'text', 'size', 'color', 'strokeW', 'strokeColor', 'opacity', 'mode', 'rotate',
   'gapH', 'gapV', 'shift', 'shadowOn', 'shadowBlur', 'shadowX', 'shadowY', 'shadowColor',
-  'format', 'quality', 'zip', 'askSave',
-  'fontFamily', 'fontBold', 'fontItalic', 'fontUnderline', 'fontStrikethrough'
+  'format', 'quality', 'zip', 'askSave', 'fontFamily', 'fontBold', 'fontItalic',
+  'fontUnderline', 'fontStrikethrough'
 ];
 
 function saveSettings() {
@@ -810,8 +1047,7 @@ function updateLabels() {
   $('customHint').hidden = !isCustom;
   canvas.style.cursor = isCustom ? 'crosshair' : 'default';
 
-  const zipOn = $('zip').checked;
-  $('dlAll').textContent = zipOn ? '下载全部（ZIP）' : '下载全部（逐张）';
+  $('dlAll').textContent = $('zip').checked ? '下载全部（ZIP）' : '下载全部（逐张）';
 
   if (!canSaveAs) {
     $('askSave').checked = false;
@@ -826,29 +1062,18 @@ function updateLabels() {
 
 function readOpts() {
   return {
-    text: $('text').value,
-    fontFamily: $('fontFamily').value,
-    bold: $('fontBold').checked,
-    italic: $('fontItalic').checked,
-    underline: $('fontUnderline').checked,
-    strikethrough: $('fontStrikethrough').checked,
-    fontPct: +$('size').value,
-    color: $('color').value,
-    strokePct: +$('strokeW').value,
-    strokeColor: $('strokeColor').value,
-    opacity: +$('opacity').value / 100,
-    mode: $('mode').value,
+    text: $('text').value, fontFamily: $('fontFamily').value,
+    bold: $('fontBold').checked, italic: $('fontItalic').checked,
+    underline: $('fontUnderline').checked, strikethrough: $('fontStrikethrough').checked,
+    fontPct: +$('size').value, color: $('color').value,
+    strokePct: +$('strokeW').value, strokeColor: $('strokeColor').value,
+    opacity: +$('opacity').value / 100, mode: $('mode').value,
     angle: +$('rotate').value * Math.PI / 180,
-    gapH: +$('gapH').value,
-    gapV: +$('gapV').value,
-    shift: +$('shift').value / 100,
-    customX: customPos.x,
-    customY: customPos.y,
+    gapH: +$('gapH').value, gapV: +$('gapV').value, shift: +$('shift').value / 100,
+    customX: customPos.x, customY: customPos.y,
     shadow: $('shadowOn').checked ? {
-      blur: +$('shadowBlur').value,
-      x: +$('shadowX').value,
-      y: +$('shadowY').value,
-      color: $('shadowColor').value
+      blur: +$('shadowBlur').value, x: +$('shadowX').value,
+      y: +$('shadowY').value, color: $('shadowColor').value
     } : null
   };
 }
@@ -875,7 +1100,6 @@ function render(cv, c, img, o, maxDim = 0) {
   if (!o.text) return;
 
   const fs = Math.max(12, Math.round(w * o.fontPct / 100));
-
   let fontStr = '';
   if (o.bold) fontStr += 'bold ';
   if (o.italic) fontStr += 'italic ';
@@ -890,10 +1114,7 @@ function render(cv, c, img, o, maxDim = 0) {
   c.globalAlpha = o.opacity;
 
   const lw = fs * o.strokePct / 100;
-  if (lw > 0) {
-    c.strokeStyle = o.strokeColor;
-    c.lineWidth = lw;
-  }
+  if (lw > 0) { c.strokeStyle = o.strokeColor; c.lineWidth = lw; }
 
   if (o.shadow) {
     c.shadowColor = o.shadow.color;
@@ -914,36 +1135,17 @@ function render(cv, c, img, o, maxDim = 0) {
 
       let underY = y + fs * 0.15;
       let strikeY = y - fs * 0.25;
-      if (c.textBaseline === 'top') {
-        underY = y + fs * 0.9;
-        strikeY = y + fs * 0.5;
-      } else if (c.textBaseline === 'bottom') {
-        underY = y - fs * 0.1;
-        strikeY = y - fs * 0.5;
-      } else if (c.textBaseline === 'middle') {
-        underY = y + fs * 0.35;
-        strikeY = y - fs * 0.05;
-      }
+      if (c.textBaseline === 'top') { underY = y + fs * 0.9; strikeY = y + fs * 0.5; }
+      else if (c.textBaseline === 'bottom') { underY = y - fs * 0.1; strikeY = y - fs * 0.5; }
+      else if (c.textBaseline === 'middle') { underY = y + fs * 0.35; strikeY = y - fs * 0.05; }
 
       c.beginPath();
-      if (o.underline) {
-        c.moveTo(startX, underY);
-        c.lineTo(startX + metrics.width, underY);
-      }
-      if (o.strikethrough) {
-        c.moveTo(startX, strikeY);
-        c.lineTo(startX + metrics.width, strikeY);
-      }
+      if (o.underline) { c.moveTo(startX, underY); c.lineTo(startX + metrics.width, underY); }
+      if (o.strikethrough) { c.moveTo(startX, strikeY); c.lineTo(startX + metrics.width, strikeY); }
 
       const lineW = Math.max(1, fs * 0.06);
-      if (lw > 0) {
-        c.strokeStyle = o.strokeColor;
-        c.lineWidth = lw + lineW;
-        c.stroke();
-      }
-      c.strokeStyle = o.color;
-      c.lineWidth = lineW;
-      c.stroke();
+      if (lw > 0) { c.strokeStyle = o.strokeColor; c.lineWidth = lw + lineW; c.stroke(); }
+      c.strokeStyle = o.color; c.lineWidth = lineW; c.stroke();
     }
   };
 
@@ -964,44 +1166,24 @@ function render(cv, c, img, o, maxDim = 0) {
     }
 
     const shiftX = gapX * o.shift;
-
-    c.save();
-    c.translate(w / 2, h / 2);
-    c.rotate(o.angle);
+    c.save(); c.translate(w / 2, h / 2); c.rotate(o.angle);
     for (let r = -rows; r <= rows; r++) {
       const y = r * gapY;
       const off = (((r % 2) + 2) % 2) * shiftX;
       for (let k = -cols; k <= cols; k++) drawT(k * gapX + off, y);
     }
     c.restore();
-
   } else if (o.mode === 'center') {
-    c.save();
-    c.translate(w / 2, h / 2);
-    c.rotate(o.angle);
-    drawT(0, 0);
-    c.restore();
-
+    c.save(); c.translate(w / 2, h / 2); c.rotate(o.angle); drawT(0, 0); c.restore();
   } else if (o.mode === 'custom') {
-    const x = w * o.customX;
-    const y = h * o.customY;
-    c.save();
-    c.translate(x, y);
-    c.rotate(o.angle);
-    drawT(0, 0);
-    c.restore();
-
+    const x = w * o.customX, y = h * o.customY;
+    c.save(); c.translate(x, y); c.rotate(o.angle); drawT(0, 0); c.restore();
   } else {
     const pad = fs;
     const metrics = c.measureText(o.text);
-    const tw = metrics.width;
-    const th = fs;
-    const cos = Math.abs(Math.cos(o.angle));
-    const sin = Math.abs(Math.sin(o.angle));
-
-    let boxW = tw * cos + th * sin;
-    let boxH = tw * sin + th * cos;
-
+    const tw = metrics.width, th = fs;
+    const cos = Math.abs(Math.cos(o.angle)), sin = Math.abs(Math.sin(o.angle));
+    let boxW = tw * cos + th * sin, boxH = tw * sin + th * cos;
     if (boxW > w) boxW = w;
     if (boxH > h) boxH = h;
 
@@ -1014,13 +1196,8 @@ function render(cv, c, img, o, maxDim = 0) {
     x = Math.max(boxW / 2, Math.min(w - boxW / 2, x));
     y = Math.max(boxH / 2, Math.min(h - boxH / 2, y));
 
-    c.save();
-    c.translate(x, y);
-    c.rotate(o.angle);
-    c.textAlign = 'center';
-    c.textBaseline = 'middle';
-    drawT(0, 0);
-    c.restore();
+    c.save(); c.translate(x, y); c.rotate(o.angle);
+    c.textAlign = 'center'; c.textBaseline = 'middle'; drawT(0, 0); c.restore();
   }
 
   c.globalAlpha = 1;
@@ -1060,39 +1237,136 @@ function renderThumbs() {
   const box = $('thumbs');
   box.innerHTML = '';
   const frag = document.createDocumentFragment();
+
   items.forEach((it, i) => {
     const d = document.createElement('div');
     d.className = 'thumb' + (i === current ? ' active' : '');
+    if (isMultiMode && selectedIndices.has(i)) d.classList.add('selected');
     d.title = it.name;
+    d.draggable = !isMultiMode;
 
     const im = document.createElement('img');
-    im.src = it.url;
-    im.alt = it.name;
+    im.src = it.url; im.alt = it.name;
     d.appendChild(im);
 
-    if (i === current) {
+    if (i === current && !isMultiMode) {
       const idx = document.createElement('span');
-      idx.className = 'idx';
-      idx.textContent = i + 1;
+      idx.className = 'idx'; idx.textContent = i + 1;
       d.appendChild(idx);
     }
 
     const del = document.createElement('button');
-    del.className = 'del';
-    del.textContent = '×';
-    del.title = '移除这张图片';
+    del.className = 'del'; del.textContent = '×'; del.title = '移除这张图片';
     del.onclick = ev => { ev.stopPropagation(); removeItem(i); };
     d.appendChild(del);
 
-    d.onclick = () => select(i);
+    // ====== PC端拖拽排序 ======
+    d.ondragstart = (e) => {
+      if (isMultiMode) return;
+      isInternalDrag = true;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', i);
+      d.classList.add('dragging');
+    };
+    d.ondragend = () => {
+      isInternalDrag = false;
+      d.classList.remove('dragging');
+      document.querySelectorAll('.thumb.drag-over').forEach(el => el.classList.remove('drag-over'));
+    };
+    d.ondragover = (e) => {
+      if (isMultiMode || !isInternalDrag) return;
+      e.preventDefault(); e.stopPropagation();
+      e.dataTransfer.dropEffect = 'move';
+    };
+    d.ondragenter = (e) => {
+      if (isMultiMode || !isInternalDrag) return;
+      e.preventDefault(); e.stopPropagation();
+      d.classList.add('drag-over');
+    };
+    d.ondragleave = () => { d.classList.remove('drag-over'); };
+    d.ondrop = (e) => {
+      if (isMultiMode || !isInternalDrag) return;
+      e.preventDefault(); e.stopPropagation();
+      d.classList.remove('drag-over');
+      const srcIndex = parseInt(e.dataTransfer.getData('text/plain'), 10);
+      if (isNaN(srcIndex) || srcIndex === i) return;
+
+      const movedItem = items.splice(srcIndex, 1)[0];
+      items.splice(i, 0, movedItem);
+
+      if (current === srcIndex) {
+        current = i;
+      } else if (current > srcIndex && current <= i) {
+        current--;
+      } else if (current < srcIndex && current >= i) {
+        current++;
+      }
+
+      renderThumbs();
+      updateInfo();
+    };
+
+    // ====== 移动端长按 & 点击 ======
+    let touchStartX = 0, touchStartY = 0;
+
+    d.addEventListener('touchstart', (e) => {
+      if (isMultiMode) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      longPressTimer = setTimeout(() => {
+        if (navigator.vibrate) navigator.vibrate(50);
+        actionSheetTargetIndex = i;
+        $('actionSheet').classList.add('show');
+        d.dataset.longPressed = 'true';
+      }, 500);
+    }, { passive: true });
+
+    d.addEventListener('touchmove', (e) => {
+      clearTimeout(longPressTimer);
+      const dx = Math.abs(e.touches[0].clientX - touchStartX);
+      const dy = Math.abs(e.touches[0].clientY - touchStartY);
+      if (dx > 10 || dy > 10) {
+        clearTimeout(longPressTimer);
+      }
+    }, { passive: true });
+
+    d.addEventListener('touchend', () => {
+      clearTimeout(longPressTimer);
+    });
+
+    // ====== 点击处理 ======
+    d.onclick = (e) => {
+      if (d.dataset.longPressed) {
+        delete d.dataset.longPressed;
+        return;
+      }
+      if (isMultiMode) {
+        if (selectedIndices.has(i)) selectedIndices.delete(i);
+        else selectedIndices.add(i);
+        renderThumbs();
+        updateMultiBar();
+      } else {
+        select(i);
+      }
+    };
+
     frag.appendChild(d);
   });
+
   box.appendChild(frag);
 }
 
 function updateButtons() {
   $('dlCurrent').disabled = busy || current < 0;
   $('dlAll').disabled = busy || items.length === 0;
+}
+
+function scrollToActiveThumb() {
+  const box = $('thumbs');
+  const active = box.querySelector('.thumb.active');
+  if (active) {
+    active.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+  }
 }
 
 async function select(i) {
@@ -1109,6 +1383,7 @@ async function select(i) {
     canvas.hidden = false;
     render(canvas, ctx, img, readOpts(), PREVIEW_MAX);
     updateInfo();
+    scrollToActiveThumb();
   } catch (err) {
     toast(err.message, 'err');
   }
@@ -1137,8 +1412,7 @@ function removeItem(i) {
 }
 
 function isImage(f) {
-  return (f.type && f.type.startsWith('image/')) ||
-         /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name);
+  return (f.type && f.type.startsWith('image/')) || /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name);
 }
 
 function addFiles(files) {
@@ -1158,30 +1432,18 @@ function addFiles(files) {
 
 async function readEntry(entry) {
   if (entry.isFile) {
-    try {
-      return [await new Promise((res, rej) => entry.file(res, rej))];
-    } catch (err) {
-      console.warn('读取文件失败：', entry.name, err);
-      return [];
-    }
+    try { return [await new Promise((res, rej) => entry.file(res, rej))]; }
+    catch (err) { console.warn('读取文件失败：', entry.name, err); return []; }
   }
   if (entry.isDirectory) {
     const reader = entry.createReader();
     let all = [];
     try {
       let batch;
-      do {
-        batch = await new Promise((res, rej) => reader.readEntries(res, rej));
-        all = all.concat(batch);
-      } while (batch.length);
-    } catch (err) {
-      console.warn('读取文件夹失败：', entry.name, err);
-      return [];
-    }
+      do { batch = await new Promise((res, rej) => reader.readEntries(res, rej)); all = all.concat(batch); } while (batch.length);
+    } catch (err) { console.warn('读取文件夹失败：', entry.name, err); return []; }
     const out = [];
-    for (const e of all) {
-      for (const f of await readEntry(e)) out.push(f);
-    }
+    for (const e of all) { for (const f of await readEntry(e)) out.push(f); }
     return out;
   }
   return [];
@@ -1192,19 +1454,20 @@ const hasFiles = e => Array.from(e.dataTransfer?.types || []).includes('Files');
 const setDragging = on => document.body.classList.toggle('dragging', on);
 
 window.addEventListener('dragenter', e => {
-  if (!hasFiles(e)) return;
+  if (isInternalDrag || !hasFiles(e)) return;
   e.preventDefault();
   dragDepth++;
   setDragging(true);
 });
 
 window.addEventListener('dragover', e => {
+  if (isInternalDrag) return;
   e.preventDefault();
   if (e.dataTransfer) e.dataTransfer.dropEffect = 'copy';
 });
 
 window.addEventListener('dragleave', e => {
-  if (!hasFiles(e)) return;
+  if (isInternalDrag || !hasFiles(e)) return;
   dragDepth = Math.max(0, dragDepth - 1);
   if (dragDepth === 0) setDragging(false);
 });
@@ -1212,6 +1475,7 @@ window.addEventListener('dragleave', e => {
 window.addEventListener('blur', () => { dragDepth = 0; setDragging(false); });
 
 window.addEventListener('drop', async e => {
+  if (isInternalDrag) return;
   e.preventDefault();
   dragDepth = 0;
   setDragging(false);
@@ -1229,10 +1493,7 @@ window.addEventListener('drop', async e => {
       const en = it.webkitGetAsEntry ? it.webkitGetAsEntry() : null;
       if (en) {
         if (en.isDirectory) dirEntries.push(en);
-        else if (en.isFile) {
-          const f = it.getAsFile();
-          if (f) itemFiles.push(f);
-        }
+        else if (en.isFile) { const f = it.getAsFile(); if (f) itemFiles.push(f); }
       } else {
         const f = it.getAsFile ? it.getAsFile() : null;
         if (f) itemFiles.push(f);
@@ -1246,12 +1507,7 @@ window.addEventListener('drop', async e => {
 
   let files = [...itemFiles];
   for (const d of dirEntries) {
-    try {
-      const dirFiles = await readEntry(d);
-      files.push(...dirFiles);
-    } catch (err) {
-      console.error('读取文件夹失败：', err);
-    }
+    try { files.push(...await readEntry(d)); } catch (err) { console.error('读取文件夹失败：', err); }
   }
 
   const seen = new Set();
@@ -1264,17 +1520,27 @@ window.addEventListener('drop', async e => {
   });
 
   const imported = addFiles(files);
-  if (imported > 0) {
-    toast(`已导入 ${imported} 张图片`, 'ok');
-  } else {
-    toast('未识别到图片。', 'warn', 6000);
-  }
+  if (imported > 0) toast(`已导入 ${imported} 张图片`, 'ok');
+  else toast('未识别到图片。', 'warn', 6000);
 });
+
+// 滚轮横向滚动缩略图
+$('thumbs').addEventListener('wheel', (e) => {
+  if (e.deltaY !== 0) {
+    e.preventDefault();
+    $('thumbs').scrollLeft += e.deltaY;
+  }
+}, { passive: false });
+
 
 function importFromInput(list) {
   const n = addFiles(list);
-  if (n) toast(`已导入 ${n} 张图片`, 'ok');
-  else toast('没有找到可导入的图片文件', 'warn');
+  if (n) {
+    toast(`已导入 ${n} 张图片`, 'ok');
+    if (isMobileView()) closeSidebar();
+  } else {
+    toast('没有找到可导入的图片文件', 'warn');
+  }
 }
 
 $('pickFiles').onclick = () => $('fileInput').click();
@@ -1282,13 +1548,32 @@ $('pickFolder').onclick = () => $('folderInput').click();
 $('fileInput').addEventListener('change', e => { importFromInput(e.target.files); e.target.value = ''; });
 $('folderInput').addEventListener('change', e => { importFromInput(e.target.files); e.target.value = ''; });
 
+// 移动端点击空状态触发选择
+$('emptyTip').addEventListener('click', () => {
+  if (items.length > 0) return;
+  if (confirm('点击“确定”选择图片，点击“取消”选择文件夹')) {
+    $('fileInput').click();
+  } else {
+    $('folderInput').click();
+  }
+});
+
 $('clearAll').onclick = () => {
   if (!items.length) return;
+  // 移除确认弹窗，直接清空
   items.forEach(it => URL.revokeObjectURL(it.url));
   items = [];
   current = -1;
   canvas.hidden = true;
   $('emptyTip').hidden = false;
+  
+  // 如果在多选模式，直接退出多选
+  if (isMultiMode) {
+    isMultiMode = false;
+    selectedIndices.clear();
+    $('multiBar').classList.remove('show');
+  }
+  
   renderThumbs();
   updateButtons();
   setInfo('');
@@ -1341,10 +1626,7 @@ function downloadBlob(blob, name) {
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
-const MIME_BY_EXT = {
-  png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg',
-  webp: 'image/webp', zip: 'application/zip'
-};
+const MIME_BY_EXT = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', zip: 'application/zip' };
 
 async function pickHandle(suggestedName) {
   const ext = (suggestedName.split('.').pop() || '').toLowerCase();
@@ -1382,16 +1664,12 @@ async function deflateRaw(u8) {
   try {
     const stream = new Blob([u8]).stream().pipeThrough(new CompressionStream('deflate-raw'));
     return new Uint8Array(await new Response(stream).arrayBuffer());
-  } catch (_) {
-    return null;
-  }
+  } catch (_) { return null; }
 }
 
 class ZipBuilder {
   constructor() {
-    this.chunks = [];
-    this.size = 0;
-    this.entries = [];
+    this.chunks = []; this.size = 0; this.entries = [];
     const d = new Date();
     this.time = ((d.getHours() & 31) << 11) | ((d.getMinutes() & 63) << 5) | ((d.getSeconds() >> 1) & 31);
     this.date = (((d.getFullYear() - 1980) & 127) << 9) | (((d.getMonth() + 1) & 15) << 5) | (d.getDate() & 31);
@@ -1404,66 +1682,33 @@ class ZipBuilder {
     const nameBytes = new TextEncoder().encode(name);
     const crc = crc32(data);
     const rawSize = data.length;
-
-    let method = 0;
-    let payload = data;
+    let method = 0, payload = data;
     const comp = await deflateRaw(data);
     if (comp && comp.length < rawSize) { method = 8; payload = comp; }
 
     const offset = this.size;
-
-    this._u32(0x04034B50);
-    this._u16(20);
-    this._u16(0x0800);
-    this._u16(method);
-    this._u16(this.time);
-    this._u16(this.date);
-    this._u32(crc);
-    this._u32(payload.length);
-    this._u32(rawSize);
-    this._u16(nameBytes.length);
-    this._u16(0);
-    this._push(nameBytes);
-    this._push(payload);
-
+    this._u32(0x04034B50); this._u16(20); this._u16(0x0800); this._u16(method);
+    this._u16(this.time); this._u16(this.date); this._u32(crc);
+    this._u32(payload.length); this._u32(rawSize);
+    this._u16(nameBytes.length); this._u16(0);
+    this._push(nameBytes); this._push(payload);
     this.entries.push({ nameBytes, crc, method, compSize: payload.length, size: rawSize, offset });
   }
 
   finish() {
     const cdStart = this.size;
-
     for (const e of this.entries) {
-      this._u32(0x02014B50);
-      this._u16(20);
-      this._u16(20);
-      this._u16(0x0800);
-      this._u16(e.method);
-      this._u16(this.time);
-      this._u16(this.date);
-      this._u32(e.crc);
-      this._u32(e.compSize);
-      this._u32(e.size);
-      this._u16(e.nameBytes.length);
-      this._u16(0);
-      this._u16(0);
-      this._u16(0);
-      this._u16(0);
-      this._u32(0);
-      this._u32(e.offset);
+      this._u32(0x02014B50); this._u16(20); this._u16(20); this._u16(0x0800);
+      this._u16(e.method); this._u16(this.time); this._u16(this.date);
+      this._u32(e.crc); this._u32(e.compSize); this._u32(e.size);
+      this._u16(e.nameBytes.length); this._u16(0); this._u16(0); this._u16(0); this._u16(0);
+      this._u32(0); this._u32(e.offset);
       this._push(e.nameBytes);
     }
-
     const cdSize = this.size - cdStart;
-
-    this._u32(0x06054B50);
-    this._u16(0);
-    this._u16(0);
-    this._u16(this.entries.length);
-    this._u16(this.entries.length);
-    this._u32(cdSize);
-    this._u32(cdStart);
-    this._u16(0);
-
+    this._u32(0x06054B50); this._u16(0); this._u16(0);
+    this._u16(this.entries.length); this._u16(this.entries.length);
+    this._u32(cdSize); this._u32(cdStart); this._u16(0);
     return new Blob(this.chunks, { type: 'application/zip' });
   }
 }
@@ -1501,20 +1746,12 @@ $('dlCurrent').onclick = async () => {
     }
 
     const blob = await renderItemToBlob(items[current], readOpts(), fmt);
-
-    if (handle) {
-      await writeToHandle(handle, blob);
-      toast(`已保存：${name}`, 'ok');
-    } else {
-      downloadBlob(blob, name);
-      toast(`已开始下载：${name}`, 'ok');
-    }
+    if (handle) { await writeToHandle(handle, blob); toast(`已保存：${name}`, 'ok'); }
+    else { downloadBlob(blob, name); toast(`已开始下载：${name}`, 'ok'); }
   } catch (err) {
     console.error(err);
     toast('导出失败：' + err.message, 'err');
-  } finally {
-    setBusy(false);
-  }
+  } finally { setBusy(false); }
 };
 
 $('dlAll').onclick = async () => {
@@ -1552,10 +1789,7 @@ $('dlAll').onclick = async () => {
           const suffix = n > 1 ? `_${String(i + 1).padStart(3, '0')}` : '';
           await zb.add(`${base}${suffix}.${ext}`, buf);
           ok++;
-        } catch (err) {
-          console.error(err);
-          failures.push(items[i].name);
-        }
+        } catch (err) { console.error(err); failures.push(items[i].name); }
       }
 
       setProgress(1, '正在打包…');
@@ -1563,57 +1797,34 @@ $('dlAll').onclick = async () => {
       const zipBlob = zb.finish();
       const zipName = `${base}.zip`;
 
-      if (handle) {
-        await writeToHandle(handle, zipBlob);
-        toast(`已保存压缩包：${zipName}（${ok}/${n} 张）`, ok === n ? 'ok' : 'warn', 4500);
-      } else {
-        downloadBlob(zipBlob, zipName);
-        toast(`已导出压缩包：${zipName}（${ok}/${n} 张）`, ok === n ? 'ok' : 'warn', 4500);
-      }
-      if (failures.length) toast('以下图片失败：' + failures.slice(0, 3).join('、') +
-        (failures.length > 3 ? ` 等 ${failures.length} 张` : ''), 'err', 6000);
+      if (handle) { await writeToHandle(handle, zipBlob); toast(`已保存压缩包：${zipName}（${ok}/${n} 张）`, ok === n ? 'ok' : 'warn', 4500); }
+      else { downloadBlob(zipBlob, zipName); toast(`已导出压缩包：${zipName}（${ok}/${n} 张）`, ok === n ? 'ok' : 'warn', 4500); }
 
+      if (failures.length) toast('以下图片失败：' + failures.slice(0, 3).join('、') + (failures.length > 3 ? ` 等 ${failures.length} 张` : ''), 'err', 6000);
     } else {
-      if (wantSaveAs()) {
-        toast('提示：逐张另存为将连续弹出保存对话框。', 'info', 4000);
-        await sleep(400);
-      }
-
+      if (wantSaveAs()) { toast('提示：逐张另存为将连续弹出保存对话框。', 'info', 4000); await sleep(400); }
       let ok = 0;
       const failures = [];
       for (let i = 0; i < n; i++) {
         setProgress(i / n, `导出中 ${i + 1}/${n}`);
         await nextFrame();
-
         const suffix = n > 1 ? `_${String(i + 1).padStart(3, '0')}` : '';
         const name = `${base}${suffix}.${ext}`;
 
         let handle = null;
         if (wantSaveAs()) {
-          try {
-            handle = await pickHandle(name);
-          } catch (e) {
-            if (e.name === 'AbortError') {
-              toast('导出已取消', 'warn');
-              setProgress(0, '');
-              return;
-            }
+          try { handle = await pickHandle(name); }
+          catch (e) {
+            if (e.name === 'AbortError') { toast('导出已取消', 'warn'); setProgress(0, ''); return; }
             console.warn('另存为失败，回退到下载：', e);
           }
         }
-
         try {
           const blob = await renderItemToBlob(items[i], opts, fmt);
-          if (handle) {
-            await writeToHandle(handle, blob);
-          } else {
-            downloadBlob(blob, name);
-          }
+          if (handle) await writeToHandle(handle, blob);
+          else downloadBlob(blob, name);
           ok++;
-        } catch (err) {
-          console.error(err);
-          failures.push(items[i].name);
-        }
+        } catch (err) { console.error(err); failures.push(items[i].name); }
         await sleep(320);
       }
       toast(`导出完成：成功 ${ok}/${n} 张`, ok === n ? 'ok' : 'warn', 4000);
@@ -1629,14 +1840,13 @@ $('dlAll').onclick = async () => {
 };
 
 document.addEventListener('keydown', e => {
-  if (busy) return;
+  if (busy || isMultiMode) return;
   const tag = (e.target.tagName || '').toLowerCase();
   const editing = tag === 'input' || tag === 'select' || tag === 'textarea';
 
+  // 允许 Ctrl+O 单独处理（此处仅做防冲突校验，安全防护已做拦截）
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'o') {
-    e.preventDefault();
-    $('fileInput').click();
-    return;
+    e.preventDefault(); $('fileInput').click(); return;
   }
   if (editing) return;
 
@@ -1660,8 +1870,118 @@ SETTING_IDS.forEach(id => {
 
 window.addEventListener('beforeunload', e => {
   if (!busy) return;
-  e.preventDefault();
-  e.returnValue = '';
+  e.preventDefault(); e.returnValue = '';
+});
+
+/* ===== 移动端抽屉与多选逻辑 ===== */
+
+function isMobileView() { return window.innerWidth <= 900; }
+function openSidebar() {
+  document.body.classList.add('ui-open');
+  $('sidebarToggle').setAttribute('aria-expanded', 'true');
+}
+function closeSidebar() {
+  document.body.classList.remove('ui-open');
+  $('sidebarToggle').setAttribute('aria-expanded', 'false');
+}
+
+$('sidebarToggle').addEventListener('click', () => {
+  if (document.body.classList.contains('ui-open')) closeSidebar();
+  else openSidebar();
+});
+$('sidebarClose').addEventListener('click', closeSidebar);
+$('sidebarMask').addEventListener('click', closeSidebar);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && document.body.classList.contains('ui-open')) closeSidebar();
+});
+let resizeTimer = 0;
+window.addEventListener('resize', () => {
+  clearTimeout(resizeTimer);
+  resizeTimer = setTimeout(() => { if (!isMobileView()) closeSidebar(); }, 150);
+});
+
+// ActionSheet 逻辑
+$('asCancel').onclick = () => $('actionSheet').classList.remove('show');
+$('asMask').onclick = () => $('actionSheet').classList.remove('show');
+
+$('asDelete').onclick = () => {
+  $('actionSheet').classList.remove('show');
+  if (actionSheetTargetIndex >= 0) {
+    removeItem(actionSheetTargetIndex);
+    actionSheetTargetIndex = -1;
+    toast('已删除图片', 'info');
+  }
+};
+
+$('asMulti').onclick = () => {
+  $('actionSheet').classList.remove('show');
+  isMultiMode = true;
+  selectedIndices.clear();
+  if (actionSheetTargetIndex >= 0) {
+    selectedIndices.add(actionSheetTargetIndex);
+    actionSheetTargetIndex = -1;
+  }
+  renderThumbs();
+  updateMultiBar();
+  $('multiBar').classList.add('show');
+  updateButtons();
+  setInfo('多选模式：请选择要删除的图片');
+};
+
+function updateMultiBar() {
+  $('multiCount').textContent = selectedIndices.size;
+  $('multiDelete').disabled = selectedIndices.size === 0;
+}
+
+$('multiCancel').onclick = () => {
+  isMultiMode = false;
+  selectedIndices.clear();
+  $('multiBar').classList.remove('show');
+  renderThumbs();
+  updateButtons();
+  updateInfo();
+};
+
+$('multiDelete').onclick = () => {
+  if (selectedIndices.size === 0) return;
+  
+  // 移除确认弹窗，直接删除
+  const sortedIndices = Array.from(selectedIndices).sort((a, b) => b - a);
+  let currentWasDeleted = false;
+  
+  for (const idx of sortedIndices) {
+    if (idx === current) currentWasDeleted = true;
+    URL.revokeObjectURL(items[idx].url);
+    items.splice(idx, 1);
+  }
+  
+  selectedIndices.clear();
+  isMultiMode = false;
+  $('multiBar').classList.remove('show');
+  
+  if (!items.length) {
+    current = -1;
+    canvas.hidden = true;
+    $('emptyTip').hidden = false;
+    setInfo('');
+    renderThumbs();
+    updateButtons();
+  } else {
+    if (currentWasDeleted || current >= items.length) {
+      current = Math.max(0, items.length - 1);
+    } else if (current > Math.min(...sortedIndices)) {
+      let offset = 0;
+      for (const idx of sortedIndices) { if (idx < current) offset++; }
+      current -= offset;
+    }
+    select(current);
+  }
+  toast('已批量删除', 'info');
+};
+
+// 清理，防止内存泄漏
+window.addEventListener('pagehide', () => {
+  items.forEach(it => { if (it.url) URL.revokeObjectURL(it.url); });
 });
 
 loadSettings();
@@ -1677,25 +1997,20 @@ updateButtons();
   const sctx = cv.getContext('2d');
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  /* ★★★ 可调参数 ★★★ */
-  const STAR_DENSITY = 1700;   // 每多少像素² 一颗星（越小越密）
-  const STAR_CAP     = 1500;   // 星星数量上限
-  const BIG_RATIO    = 0.075;  // 发光大星占比
-  const METEOR_RATE  = 0.028;  // 每帧生成流星的概率（约每秒 1.7 颗）
-  const METEOR_MAX   = 3;      // 同屏最多几颗流星
+  const STAR_DENSITY = 1700;
+  const STAR_CAP = 1500;
+  const BIG_RATIO = 0.075;
+  const METEOR_RATE = 0.028;
+  const METEOR_MAX = 3;
 
   const PALETTE = ['#ffffff', '#e9d5ff', '#c4b5fd', '#f0abfc', '#bfdbfe', '#a5b4fc'];
 
-  // 预渲染发光 sprite，避免每帧 createRadialGradient
   const GLOW_SIZE = 96;
   const glowSprite = (() => {
     const c = document.createElement('canvas');
     c.width = c.height = GLOW_SIZE;
     const g = c.getContext('2d');
-    const grad = g.createRadialGradient(
-      GLOW_SIZE / 2, GLOW_SIZE / 2, 0,
-      GLOW_SIZE / 2, GLOW_SIZE / 2, GLOW_SIZE / 2
-    );
+    const grad = g.createRadialGradient(GLOW_SIZE / 2, GLOW_SIZE / 2, 0, GLOW_SIZE / 2, GLOW_SIZE / 2, GLOW_SIZE / 2);
     grad.addColorStop(0, 'rgba(248, 240, 255, 1)');
     grad.addColorStop(0.22, 'rgba(216, 180, 254, 0.7)');
     grad.addColorStop(0.55, 'rgba(139, 92, 246, 0.18)');
@@ -1705,35 +2020,26 @@ updateButtons();
     return c;
   })();
 
-  let W = 0, H = 0, dpr = 1;
-  let stars = [];
-  let meteors = [];
-  let raf = 0;
+  let W = 0, H = 0, dpr = 1, stars = [], meteors = [], raf = 0;
 
   function build() {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-    W = window.innerWidth;
-    H = window.innerHeight;
-    cv.width = Math.floor(W * dpr);
-    cv.height = Math.floor(H * dpr);
-    cv.style.width = W + 'px';
-    cv.style.height = H + 'px';
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.floor(W * dpr); cv.height = Math.floor(H * dpr);
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
 
-    const count = Math.min(STAR_CAP, Math.round(W * H / STAR_DENSITY));
+    const cap = W <= 900 ? 650 : STAR_CAP;
+    const count = Math.min(cap, Math.round(W * H / STAR_DENSITY));
     stars = [];
     for (let i = 0; i < count; i++) {
       const big = Math.random() < BIG_RATIO;
       stars.push({
-        x: Math.random() * cv.width,
-        y: Math.random() * cv.height,
+        x: Math.random() * cv.width, y: Math.random() * cv.height,
         r: (big ? 1.4 + Math.random() * 1.3 : 0.3 + Math.random() * 0.9) * dpr,
-        base: 0.30 + Math.random() * 0.55,
-        amp: 0.20 + Math.random() * 0.50,
-        sp: 0.0008 + Math.random() * 0.0030,
-        ph: Math.random() * Math.PI * 2,
+        base: 0.30 + Math.random() * 0.55, amp: 0.20 + Math.random() * 0.50,
+        sp: 0.0008 + Math.random() * 0.0030, ph: Math.random() * Math.PI * 2,
         c: PALETTE[(Math.random() * PALETTE.length) | 0],
-        vy: (0.06 + Math.random() * 0.24) * dpr,
-        glow: big
+        vy: (0.06 + Math.random() * 0.24) * dpr, glow: big
       });
     }
   }
@@ -1742,7 +2048,6 @@ updateButtons();
     const angle = (32 + Math.random() * 26) * Math.PI / 180;
     const speed = (8 + Math.random() * 8) * dpr;
     const len = (140 + Math.random() * 200) * dpr;
-
     let x, y;
     if (Math.random() < 0.55) {
       x = Math.random() * cv.width * 1.15 - cv.width * 0.15;
@@ -1759,114 +2064,70 @@ updateButtons();
       const m = meteors[i];
       const dx = Math.cos(m.angle) * m.len;
       const dy = Math.sin(m.angle) * m.len;
-
-      // 拖尾渐变
       const grad = sctx.createLinearGradient(m.x, m.y, m.x - dx, m.y - dy);
       grad.addColorStop(0, 'rgba(255,255,255,' + (1 * m.life) + ')');
       grad.addColorStop(0.15, 'rgba(240,220,255,' + (0.85 * m.life) + ')');
       grad.addColorStop(0.4, 'rgba(216,180,254,' + (0.5 * m.life) + ')');
       grad.addColorStop(1, 'rgba(139,92,246,0)');
 
-      sctx.strokeStyle = grad;
-      sctx.lineWidth = 2 * dpr;
-      sctx.lineCap = 'round';
-      sctx.beginPath();
-      sctx.moveTo(m.x, m.y);
-      sctx.lineTo(m.x - dx, m.y - dy);
-      sctx.stroke();
+      sctx.strokeStyle = grad; sctx.lineWidth = 2 * dpr;
+      sctx.lineCap = 'round'; sctx.beginPath();
+      sctx.moveTo(m.x, m.y); sctx.lineTo(m.x - dx, m.y - dy); sctx.stroke();
 
-      // 头部发光
       sctx.globalAlpha = Math.min(1, m.life * 1.2);
       const headR = 3.5 * dpr;
       const headGrad = sctx.createRadialGradient(m.x, m.y, 0, m.x, m.y, headR);
       headGrad.addColorStop(0, 'rgba(255,255,255,1)');
       headGrad.addColorStop(0.4, 'rgba(216,180,254,0.6)');
       headGrad.addColorStop(1, 'rgba(139,92,246,0)');
-      sctx.fillStyle = headGrad;
-      sctx.beginPath();
-      sctx.arc(m.x, m.y, headR, 0, Math.PI * 2);
-      sctx.fill();
+      sctx.fillStyle = headGrad; sctx.beginPath();
+      sctx.arc(m.x, m.y, headR, 0, Math.PI * 2); sctx.fill();
       sctx.globalAlpha = 1;
 
-      m.x += Math.cos(m.angle) * m.speed;
-      m.y += Math.sin(m.angle) * m.speed;
-      m.life -= 0.009;
-
-      if (m.life <= 0 || m.x > cv.width + 220 * dpr || m.y > cv.height + 220 * dpr) {
-        meteors.splice(i, 1);
-      }
+      m.x += Math.cos(m.angle) * m.speed; m.y += Math.sin(m.angle) * m.speed; m.life -= 0.009;
+      if (m.life <= 0 || m.x > cv.width + 220 * dpr || m.y > cv.height + 220 * dpr) meteors.splice(i, 1);
     }
   }
 
   function frame(now) {
     sctx.clearRect(0, 0, cv.width, cv.height);
-
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
       const a = s.base + Math.sin(now * s.sp + s.ph) * s.amp;
       if (a <= 0.02) continue;
-
       if (s.glow) {
-        // 预渲染 sprite，性能更好
         const r = s.r * 7;
         sctx.globalAlpha = Math.min(0.6, a * 0.65);
         sctx.drawImage(glowSprite, s.x - r, s.y - r, r * 2, r * 2);
       }
-
-      sctx.globalAlpha = Math.min(1, a);
-      sctx.fillStyle = s.c;
-      sctx.beginPath();
-      sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-      sctx.fill();
-
+      sctx.globalAlpha = Math.min(1, a); sctx.fillStyle = s.c;
+      sctx.beginPath(); sctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); sctx.fill();
       if (!reduce) {
         s.y -= s.vy;
-        if (s.y < -12) {
-          s.y = cv.height + 12;
-          s.x = Math.random() * cv.width;
-        }
+        if (s.y < -12) { s.y = cv.height + 12; s.x = Math.random() * cv.width; }
       }
     }
-
     sctx.globalAlpha = 1;
-
     if (!reduce) {
       if (meteors.length < METEOR_MAX && Math.random() < METEOR_RATE) spawnMeteor();
       drawMeteors();
     }
-
     raf = requestAnimationFrame(frame);
   }
 
   function start() {
-    cancelAnimationFrame(raf);
-    build();
-    meteors.length = 0;
-    if (reduce) {
-      frame(0);
-      cancelAnimationFrame(raf);
-      raf = 0;
-    } else {
-      raf = requestAnimationFrame(frame);
-    }
+    cancelAnimationFrame(raf); build(); meteors.length = 0;
+    if (reduce) { frame(0); cancelAnimationFrame(raf); raf = 0; }
+    else raf = requestAnimationFrame(frame);
   }
 
   let rt = 0;
-  window.addEventListener('resize', () => {
-    clearTimeout(rt);
-    rt = setTimeout(start, 180);
-  });
-
+  window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(start, 180); });
   document.addEventListener('visibilitychange', () => {
     if (reduce) return;
-    if (document.hidden) {
-      cancelAnimationFrame(raf);
-      raf = 0;
-    } else if (!raf) {
-      raf = requestAnimationFrame(frame);
-    }
+    if (document.hidden) { cancelAnimationFrame(raf); raf = 0; }
+    else if (!raf) raf = requestAnimationFrame(frame);
   });
-
   start();
 })();
 </script>
